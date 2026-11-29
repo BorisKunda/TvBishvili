@@ -101,6 +101,7 @@ class CatalogViewModel @Inject constructor(
     private var networkChangeRetryJob: Job? = null
     private var networkChangeRetryCount = 0
     private var loadAttemptStartedAtMillis = 0L
+    private var favoriteIdsAtLastFavoritesLoad: Set<Int>? = null
 
     init {
         startLoad(_selectedCategory.value)
@@ -377,7 +378,15 @@ class CatalogViewModel @Inject constructor(
             return
         }
         applyMoviesResult(movieRepository.getFavoriteMovies(accountId, sessionId, page), page)
+        favoriteIdsAtLastFavoritesLoad = movieRepository.getCachedFavoriteIds()
     }
+
+    private suspend fun getCachedFavoriteIdsForSelectedCategory(): Set<Int> =
+            if (_selectedCategory.value == MovieCategory.FavoritesMovieCategory) {
+                movieRepository.getCachedFavoriteIds()
+            } else {
+                tvRepository.getCachedFavoriteIds()
+            }
 
     private fun applyMoviesResult(result: MoviesResult, requestedPage: Int) {
         when (result) {
@@ -405,6 +414,7 @@ class CatalogViewModel @Inject constructor(
             return
         }
         applyTvSeriesResult(tvRepository.getFavoriteTvSeries(accountId, sessionId, page), page)
+        favoriteIdsAtLastFavoritesLoad = tvRepository.getCachedFavoriteIds()
     }
 
     private fun applyTvSeriesResult(result: TvSeriesResult, requestedPage: Int) {
@@ -584,7 +594,19 @@ class CatalogViewModel @Inject constructor(
      * screen kept showing stale stars after navigating back from Details.
      */
     fun refreshFavoriteMarkers() {
-        if (_catalogScreenState.value !is CatalogScreenState.Content) return
+        val currentState = _catalogScreenState.value
+        if (isFavoritesCategorySelected() &&
+                (currentState is CatalogScreenState.Content || currentState is CatalogScreenState.Empty)) {
+            viewModelScope.launch {
+                val currentFavoriteIds = getCachedFavoriteIdsForSelectedCategory()
+                val idsAtLastLoad = favoriteIdsAtLastFavoritesLoad
+                if (idsAtLastLoad != null && currentFavoriteIds != idsAtLastLoad) {
+                    startLoad(_selectedCategory.value)
+                }
+            }
+            if (currentState is CatalogScreenState.Empty) return
+        }
+        if (currentState !is CatalogScreenState.Content) return
         viewModelScope.launch {
             // Both caches, keyed by the item's own media type — a mixed list
             // (or a tab that disagrees with what's shown) would otherwise get
