@@ -82,7 +82,8 @@ class RecommendationsViewModel @Inject constructor(
     private data class MemoryCache(
             val accountId: Int,
             val favoriteKeys: Set<FavoriteKey>,
-            val items: List<CatalogItem>
+            val items: List<CatalogItem>,
+            val languageTag: String
                                   )
 
     private var memoryCache: MemoryCache? = null
@@ -145,7 +146,8 @@ class RecommendationsViewModel @Inject constructor(
                     movieRepository.getCachedFavoriteIds().map { it to CatalogMediaType.MOVIE } +
                     tvRepository.getCachedFavoriteIds().map { it to CatalogMediaType.TV_SERIES }
 
-            val cached = memoryCache?.takeIf { it.accountId == accountId }
+            val currentLanguageTag = recommendationsDiskCache.currentLanguageTag()
+            val cached = memoryCache?.takeIf { it.accountId == accountId && it.languageTag == currentLanguageTag }
             if (cached != null && cached.favoriteKeys == favoriteKeys) {
                 consecutiveFailures = 0
                 showItems(cached.items)
@@ -155,7 +157,7 @@ class RecommendationsViewModel @Inject constructor(
             val saved = recommendationsDiskCache.load(accountId)?.takeIf { it.items.isNotEmpty() }
             if (saved != null && saved.favoriteKeys == favoriteKeys) {
                 consecutiveFailures = 0
-                memoryCache = MemoryCache(accountId, favoriteKeys, saved.items)
+                memoryCache = MemoryCache(accountId, favoriteKeys, saved.items, currentLanguageTag)
                 showItems(saved.items)
                 return@launch
             }
@@ -174,7 +176,7 @@ class RecommendationsViewModel @Inject constructor(
                             .filterNot { (it.id to it.mediaType) in allFavoriteKeys }
                     showItems(items)
                     if (items.isNotEmpty()) {
-                        memoryCache = MemoryCache(accountId, favoriteKeys, items)
+                        memoryCache = MemoryCache(accountId, favoriteKeys, items, currentLanguageTag)
                         recommendationsDiskCache.save(accountId, favoriteKeys, items)
                     } else {
                         memoryCache = null

@@ -13,6 +13,7 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 
 @RunWith(AndroidJUnit4::class)
 class RecommendationsDiskCacheSharedPrefsTest {
@@ -164,8 +165,41 @@ class RecommendationsDiskCacheSharedPrefsTest {
         assertNull(recommendationsStorage.load(secondAccountId))
     }
 
+    @Test
+    fun testLoadReturnsNullAfterDeviceLanguageChanges() {
+        RuntimeEnvironment.setQualifiers("+en")
+        recommendationsStorage.save(
+                firstAccountId,
+                dummyFavoriteKeys,
+                dummyItems
+                                   )
+        assertNotNull(recommendationsStorage.load(firstAccountId))
+
+        RuntimeEnvironment.setQualifiers("+ru")
+
+        assertNull(recommendationsStorage.load(firstAccountId))
+    }
+
+    @Test
+    fun testLoadWorksAgainWhenLanguageIsSwitchedBack() {
+        RuntimeEnvironment.setQualifiers("+en")
+        recommendationsStorage.save(
+                firstAccountId,
+                dummyFavoriteKeys,
+                dummyItems
+                                   )
+        RuntimeEnvironment.setQualifiers("+ru")
+        RuntimeEnvironment.setQualifiers("+en")
+
+        assertEquals(
+                dummyItems,
+                recommendationsStorage.load(firstAccountId)!!.items
+                    )
+    }
+
     @After
     fun tearDown() {
+        RuntimeEnvironment.setQualifiers("+en")
         recommendationsStorage.clearAll()
     }
 }

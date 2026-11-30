@@ -4,10 +4,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,11 +25,19 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -68,7 +74,8 @@ private val castNameCharacterSpacing = 2.dp
 private const val CAST_ITEM_TEXT_MAX_LINES = 2
 
 private val crewRoleNameSpacing = 6.dp
-private val crewMultiNameSpacing = 4.dp
+private const val NON_BREAKING_SPACE = ' '
+private const val CREW_NAME_SEPARATOR = ", "
 
 private const val SECONDARY_TEXT_ALPHA = 0.85f
 private const val TERTIARY_TEXT_ALPHA = 0.70f
@@ -267,6 +274,24 @@ fun MultiNameCrewRow(
         onCrewMemberClicked: (CastMemberModel) -> Unit,
         modifier: Modifier = Modifier
                     ) {
+    val nameColor = MaterialTheme.colorScheme.onSurface
+    val nameLinkStyles = TextLinkStyles(style = SpanStyle(color = nameColor))
+    val crewNamesText = buildAnnotatedString {
+        crewMembers.forEachIndexed { index, crewMember ->
+            withLink(
+                    LinkAnnotation.Clickable(
+                            tag = crewMember.id.toString(),
+                            styles = nameLinkStyles,
+                            linkInteractionListener = { onCrewMemberClicked(crewMember) }
+                                            )
+                    ) {
+                append(crewMember.name.replace(' ', NON_BREAKING_SPACE))
+            }
+            if (index < crewMembers.lastIndex) append(CREW_NAME_SEPARATOR)
+        }
+    }
+    val crewNamesAlignTowardRole =
+            if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Left
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(
                 text = role,
@@ -274,19 +299,12 @@ fun MultiNameCrewRow(
                 style = MaterialTheme.typography.labelMedium
             )
         Spacer(modifier = Modifier.width(crewRoleNameSpacing))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(crewMultiNameSpacing)) {
-            crewMembers.forEachIndexed { index, crewMember ->
-                val nameText = if (index < crewMembers.lastIndex) "${crewMember.name}," else crewMember.name
-                Text(
-                        text = nameText,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable(
-                                onClickLabel = crewMember.name
-                                                      ) { onCrewMemberClicked(crewMember) }
-                    )
-            }
-        }
+        Text(
+                text = crewNamesText,
+                color = nameColor,
+                style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+                fontWeight = FontWeight.Bold,
+                textAlign = crewNamesAlignTowardRole
+            )
     }
 }
