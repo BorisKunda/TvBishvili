@@ -35,6 +35,7 @@ const val ON_TV_TV_SERIES_LIST_ENDPOINT = "tv/on_the_air"
 const val TOP_RATED_TV_SERIES_LIST_ENDPOINT = "tv/top_rated"
 const val DISCOVER_TV_SERIES_LIST_ENDPOINT = "discover/tv"
 const val TV_SERIES_ENDPOINT = "tv/{series_id}"
+const val TV_AGGREGATE_CREDITS_ENDPOINT = "tv/{series_id}/aggregate_credits"
 const val TV_SEASON_ENDPOINT = "tv/{series_id}/season/{season_number}"
 const val TV_EPISODE_ENDPOINT = "tv/{series_id}/season/{season_number}/episode/{episode_number}"
 

@@ -15,6 +15,8 @@ import com.bk.mmovies.data.source.remote.FAVORITES_SORT_NEWEST_FIRST
 import com.bk.mmovies.data.source.remote.FAVORITES_SORT_OLDEST_FIRST
 import com.bk.mmovies.data.source.remote.NetworkManager
 import com.bk.mmovies.data.source.remote.api.TmdbApi
+import com.bk.mmovies.data.source.remote.dto.AggregateCastMemberDto
+import com.bk.mmovies.data.source.remote.dto.AggregateCreditsDto
 import com.bk.mmovies.data.source.remote.dto.EpisodeDto
 import com.bk.mmovies.data.source.remote.dto.SeasonDetailsDto
 import com.bk.mmovies.data.source.remote.dto.ToggleFavoriteRequestDto
@@ -159,11 +161,27 @@ class TvSeriesRepositoryImpl @Inject constructor(
 
         return when (apiCallResult) {
             is ApiCallResult.Success<TvSeriesDetailsDto> -> {
-                TvSeriesDetailsResult.Success(tvSeriesDetailsMapper.toModel(apiCallResult.data))
+                val seriesDto = apiCallResult.data
+                val aggregateCast = if (seriesDto.credits?.cast.isNullOrEmpty()) {
+                    fetchAggregateCast(seriesId)
+                } else {
+                    null
+                }
+                TvSeriesDetailsResult.Success(tvSeriesDetailsMapper.toModel(seriesDto, aggregateCast))
             }
             is ApiCallResult.Failure                     -> {
                 TvSeriesDetailsResult.Failure(detailsFailureMessage, apiCallResult.error.isConnectivityFailure)
             }
+        }
+    }
+
+    private suspend fun fetchAggregateCast(seriesId: Int): List<AggregateCastMemberDto>? {
+        val aggregateCreditsResult: ApiCallResult<AggregateCreditsDto> = networkManager.executeApiCall(
+                "GetTvSeriesAggregateCredits",
+                apiCall = { -> api.getTvSeriesAggregateCredits(seriesId) })
+        return when (aggregateCreditsResult) {
+            is ApiCallResult.Success<AggregateCreditsDto> -> aggregateCreditsResult.data.cast
+            is ApiCallResult.Failure                      -> null
         }
     }
 

@@ -32,6 +32,26 @@ data class TvSeriesDetailsDto(
         val videos: VideosDto?
                              )
 
+data class AggregateCreditsDto(
+        val cast: List<AggregateCastMemberDto>?
+                              )
+
+data class AggregateCastMemberDto(
+        val id: Int?,
+        val name: String?,
+        @SerializedName("profile_path")
+        val profilePath: String?,
+        @SerializedName("total_episode_count")
+        val totalEpisodeCount: Int?,
+        val roles: List<AggregateRoleDto>?
+                                 )
+
+data class AggregateRoleDto(
+        val character: String?,
+        @SerializedName("episode_count")
+        val episodeCount: Int?
+                           )
+
 data class CreatedByDto(
         val id: Int?,
         val name: String?,
