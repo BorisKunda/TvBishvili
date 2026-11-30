@@ -30,9 +30,11 @@ import com.bk.mmovies.data.source.remote.SEARCH_MULTI_ENDPOINT
 import com.bk.mmovies.data.source.remote.TOP_RATED_MOVIES_LIST_ENDPOINT
 import com.bk.mmovies.data.source.remote.TOP_RATED_TV_SERIES_LIST_ENDPOINT
 import com.bk.mmovies.data.source.remote.TV_EPISODE_ENDPOINT
+import com.bk.mmovies.data.source.remote.TV_AGGREGATE_CREDITS_ENDPOINT
 import com.bk.mmovies.data.source.remote.TV_SEASON_ENDPOINT
 import com.bk.mmovies.data.source.remote.TV_SERIES_ENDPOINT
 import com.bk.mmovies.data.source.remote.dto.AccountDetailsDto
+import com.bk.mmovies.data.source.remote.dto.AggregateCreditsDto
 import com.bk.mmovies.data.source.remote.dto.DeleteSessionDto
 import com.bk.mmovies.data.source.remote.dto.DeleteSessionRequestDto
 import com.bk.mmovies.data.source.remote.dto.GuestSessionIdDto
@@ -199,6 +201,11 @@ interface TmdbApi {
     suspend fun getTvSeriesAirDateInfo(
             @Path("series_id") seriesId: Int
                                        ): Response<TvSeriesAirDateInfoDto>
+
+    @GET(TV_AGGREGATE_CREDITS_ENDPOINT)
+    suspend fun getTvSeriesAggregateCredits(
+            @Path("series_id") seriesId: Int
+                                            ): Response<AggregateCreditsDto>
 
     @GET(TV_SEASON_ENDPOINT)
     suspend fun getSeasonDetails(

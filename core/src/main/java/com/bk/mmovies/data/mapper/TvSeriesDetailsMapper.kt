@@ -5,6 +5,7 @@ import com.bk.mmovies.core.R
 import com.bk.mmovies.data.source.remote.CAST_PROFILE_PATH_SIZE_SEGMENT
 import com.bk.mmovies.data.source.remote.POSTER_PATH_SIZE_SEGMENT_DETAILS
 import com.bk.mmovies.data.source.remote.POSTER_PATH_SIZE_SEGMENT_LIST_ITEM_ZOOM
+import com.bk.mmovies.data.source.remote.dto.AggregateCastMemberDto
 import com.bk.mmovies.data.source.remote.dto.CastMemberDto
 import com.bk.mmovies.data.source.remote.dto.CreatedByDto
 import com.bk.mmovies.data.source.remote.dto.TvSeriesDetailsDto
@@ -28,7 +29,10 @@ class TvSeriesDetailsMapper @Inject constructor(
         @ApplicationContext private val context: Context
                                                 ) {
 
-    fun toModel(dto: TvSeriesDetailsDto): TvSeriesDetailsModel = TvSeriesDetailsModel(
+    fun toModel(
+            dto: TvSeriesDetailsDto,
+            aggregateCast: List<AggregateCastMemberDto>? = null
+               ): TvSeriesDetailsModel = TvSeriesDetailsModel(
             id = dto.id ?: 0,
             title = dto.name ?: "",
             posterUrl = dto.posterPath?.let { getFullImageUrl(POSTER_PATH_SIZE_SEGMENT_DETAILS, it) } ?: "",
@@ -38,7 +42,11 @@ class TvSeriesDetailsMapper @Inject constructor(
             userScore = dto.voteAverage.toRatingPercent(),
             genres = dto.genres?.mapNotNull { it.name } ?: emptyList(),
             overview = dto.overview ?: "",
-            cast = dto.credits?.cast.toCastModels(),
+            cast = if (dto.credits?.cast.isNullOrEmpty()) {
+                aggregateCast.toAggregateCastModels()
+            } else {
+                dto.credits?.cast.toCastModels()
+            },
             creators = dto.createdBy.toCreatorModels(),
             // A "season 0" entry is TMDB's convention for specials; hide it
             // from what is meant to be the regular season list.
@@ -70,6 +78,24 @@ class TvSeriesDetailsMapper @Inject constructor(
                         name = name,
                         character = castMemberDto.character ?: "",
                         profileUrl = castMemberDto.profilePath
+                                ?.let { getFullImageUrl(CAST_PROFILE_PATH_SIZE_SEGMENT, it) } ?: ""
+                                )
+            } ?: emptyList()
+
+    private fun List<AggregateCastMemberDto>?.toAggregateCastModels(): List<CastMemberModel> = this
+            ?.sortedByDescending { it.totalEpisodeCount ?: 0 }
+            ?.distinctBy { it.id }
+            ?.take(CAST_LIST_LIMIT)
+            ?.mapNotNull { aggregateCastMemberDto ->
+                val id = aggregateCastMemberDto.id ?: return@mapNotNull null
+                val name = aggregateCastMemberDto.name ?: return@mapNotNull null
+                CastMemberModel(
+                        id = id,
+                        name = name,
+                        character = aggregateCastMemberDto.roles
+                                ?.maxByOrNull { it.episodeCount ?: 0 }
+                                ?.character ?: "",
+                        profileUrl = aggregateCastMemberDto.profilePath
                                 ?.let { getFullImageUrl(CAST_PROFILE_PATH_SIZE_SEGMENT, it) } ?: ""
                                 )
             } ?: emptyList()
