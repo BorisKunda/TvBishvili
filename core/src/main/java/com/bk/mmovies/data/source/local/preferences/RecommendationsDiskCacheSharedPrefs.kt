@@ -2,22 +2,26 @@ package com.bk.mmovies.data.source.local.preferences
 
 import android.content.Context
 import androidx.core.content.edit
+import androidx.core.os.ConfigurationCompat
+import com.bk.mmovies.locale.AppLanguage
 import com.bk.mmovies.domain.model.CatalogItem
 import com.bk.mmovies.domain.model.CatalogMediaType
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
 data class SavedRecommendations(
         val favoriteKeys: Set<Pair<Int, CatalogMediaType>>,
-        val items: List<CatalogItem>
+        val items: List<CatalogItem>,
+        val languageTag: String
                                )
 
 @Singleton
 class RecommendationsDiskCacheSharedPrefs @Inject constructor(
-        @ApplicationContext context: Context
+        @ApplicationContext private val context: Context
                                                              ) {
 
     private val sharedPreferences =
@@ -26,12 +30,18 @@ class RecommendationsDiskCacheSharedPrefs @Inject constructor(
                     Context.MODE_PRIVATE
                                         )
 
+    fun currentLanguageTag(): String =
+            AppLanguage.fromLocale(
+                    ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: Locale.getDefault()
+                                  ).languageTag
+
     fun load(accountId: Int): SavedRecommendations? {
         val json = sharedPreferences.getString(
                 keyFor(accountId),
                 null
                                               ) ?: return null
         return runCatching { decode(json) }.getOrNull()
+                ?.takeIf { it.languageTag == currentLanguageTag() }
     }
 
     fun save(
@@ -129,6 +139,10 @@ class RecommendationsDiskCacheSharedPrefs @Inject constructor(
                         FIELD_ITEMS,
                         itemsJson
                     )
+                .put(
+                        FIELD_LANGUAGE,
+                        currentLanguageTag()
+                    )
                 .toString()
     }
 
@@ -156,7 +170,8 @@ class RecommendationsDiskCacheSharedPrefs @Inject constructor(
         }
         return SavedRecommendations(
                 favoriteKeys,
-                items
+                items,
+                root.optString(FIELD_LANGUAGE)
                                    )
     }
 
@@ -165,6 +180,7 @@ class RecommendationsDiskCacheSharedPrefs @Inject constructor(
         const val KEY_PREFIX = "recommendations_"
         const val FIELD_FAVORITES = "favorites"
         const val FIELD_ITEMS = "items"
+        const val FIELD_LANGUAGE = "languageTag"
         const val FIELD_ID = "id"
         const val FIELD_TITLE = "title"
         const val FIELD_IMAGE_URL = "imageUrl"
