@@ -1,11 +1,14 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.google.gms.google.services)
-    alias(libs.plugins.google.firebase.crashlytics)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+}
+
+if (file("google-services.json").exists()) {
+    apply(plugin = libs.plugins.google.gms.google.services.get().pluginId)
+    apply(plugin = libs.plugins.google.firebase.crashlytics.get().pluginId)
 }
 
 android {
@@ -106,10 +109,6 @@ fun DependencyHandler.compose() {
 fun DependencyHandler.firebase() {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
-    implementation(libs.firebase.config)
-    implementation(libs.firebase.appcheck)
-    add("releaseImplementation", libs.firebase.appcheck.playintegrity)
-    add("debugImplementation", libs.firebase.appcheck.debug)
 }
 
 fun DependencyHandler.hilt() {

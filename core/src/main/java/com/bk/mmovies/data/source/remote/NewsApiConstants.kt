@@ -4,11 +4,11 @@ import com.bk.mmovies.core.BuildConfig
 
 const val NEWS_API_WEBPAGE_ACCOUNT = "https://newsapi.org/account"
 const val NEWS_API_WEBPAGE_GET_STARTED = "https://newsapi.org/docs/get-started"
-const val NEWS_API_BASE_URL = "https://newsapi.org/v2/"
+val NEWS_API_BASE_URL: String = proxiedBaseUrl("https://newsapi.org/v2/", "news", "v2/")
 
 // Supplied at build time from the gitignored newsapi.properties (see
 // core/build.gradle.kts) rather than committed as a literal.
-val NEWS_API_KEY: String = BuildConfig.NEWS_API_KEY
+val NEWS_API_KEY: String = apiKeyOrProxyPlaceholder(BuildConfig.NEWS_API_KEY)
 const val NEWS_TOP_HEADLINES_ENDPOINT = "top-headlines"
 const val NEWS_EVERYTHING_ENDPOINT = "everything"
 const val QUERY_PARAM_NEWS_COUNTRY = "country"

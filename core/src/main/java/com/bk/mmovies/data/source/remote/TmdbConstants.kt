@@ -4,7 +4,7 @@ const val TMDB_WEBPAGE_SIGNUP_URL = "https://www.themoviedb.org/signup"
 const val TMDB_WEBPAGE_API_SETTINGS_URL = "https://www.themoviedb.org/settings/api"
 const val TMDB_WEBPAGE_API_GETTING_STARTED_URL = "https://developer.themoviedb.org/docs/getting-started"
 
-const val TMDB_API_BASE_URL = "https://api.themoviedb.org/3/"
+val TMDB_API_BASE_URL: String = proxiedBaseUrl("https://api.themoviedb.org/3/", "tmdb", "3/")
 const val AUTHENTICATION_ENDPOINT = "authentication"
 const val LOGIN_VALIDATION_TOKEN_ENDPOINT = "authentication/token/new"
 const val LOGIN_WITH_CREDENTIALS_ENDPOINT = "authentication/token/validate_with_login"

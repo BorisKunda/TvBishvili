@@ -2,6 +2,7 @@ package com.bk.mmovies.data.source.remote.interceptor
 
 import com.bk.mmovies.data.source.local.preferences.AuthCredentialsSharedPrefs
 import com.bk.mmovies.data.source.remote.AUTHENTICATION_ENDPOINT
+import com.bk.mmovies.data.source.remote.IS_PROXY_ENABLED
 import com.bk.mmovies.data.source.remote.QUERY_PARAM_API_KEY
 import com.bk.mmovies.data.source.remote.dto.ErrorDto
 import com.bk.mmovies.data.source.remote.dto.indicatesRejectedApiKey
@@ -27,12 +28,14 @@ class ApiKeyRejectionInterceptor @Inject constructor(
         private val gson: Gson
                                                     ) : Interceptor {
 
+    var isProxyEnabled: Boolean = IS_PROXY_ENABLED
+
     private val refreshLock = Any()
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val response = chain.proceed(request)
-        if (isApiKeyValidationRequest(request) || !isApiKeyRejection(response)) {
+        if (isProxyEnabled || isApiKeyValidationRequest(request) || !isApiKeyRejection(response)) {
             return response
         }
         val refresher = refresherHolder.refresher ?: return response

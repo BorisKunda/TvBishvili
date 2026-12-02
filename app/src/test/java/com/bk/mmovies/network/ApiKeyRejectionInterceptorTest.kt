@@ -51,6 +51,7 @@ class ApiKeyRejectionInterceptorTest {
     private lateinit var apiKeyStorage: AuthCredentialsSharedPrefs
     private lateinit var refresherHolder: ApiKeyRefresherHolder
     private lateinit var rejectionEvents: ApiKeyRejectionEvents
+    private lateinit var apiKeyRejectionInterceptor: ApiKeyRejectionInterceptor
     private lateinit var okHttpClient: OkHttpClient
     private lateinit var rejectionCollectorJob: Job
     private var originalApiKey: String? = null
@@ -84,6 +85,12 @@ class ApiKeyRejectionInterceptorTest {
                 false
                               )
         mockWebServer.start()
+        apiKeyRejectionInterceptor = ApiKeyRejectionInterceptor(
+                apiKeyStorage,
+                refresherHolder,
+                rejectionEvents,
+                Gson()
+                                                               ).apply { isProxyEnabled = false }
         okHttpClient = OkHttpClient.Builder()
                 .dns(object : Dns {
                     override fun lookup(hostname: String): List<InetAddress> {
@@ -94,14 +101,7 @@ class ApiKeyRejectionInterceptorTest {
                         certificates.sslSocketFactory(),
                         certificates.trustManager
                                  )
-                .addInterceptor(
-                        ApiKeyRejectionInterceptor(
-                                apiKeyStorage,
-                                refresherHolder,
-                                rejectionEvents,
-                                Gson()
-                                                  )
-                               )
+                .addInterceptor(apiKeyRejectionInterceptor)
                 .build()
     }
 
@@ -229,6 +229,21 @@ class ApiKeyRejectionInterceptorTest {
         assertEquals(1, mockWebServer.requestCount)
         assertEquals(0, refresherCallCount)
         assertEquals(0, rejectionEventCount)
+    }
+
+    @Test
+    fun inProxyModeARejectedKeyIsLeftAlone() {
+        apiKeyRejectionInterceptor.isProxyEnabled = true
+        refresherReturning(REPLACEMENT_KEY)
+        mockWebServer.enqueue(MockResponse().setResponseCode(401).setBody(INVALID_KEY_BODY))
+
+        val response = executeRequest()
+
+        assertEquals(401, response.code)
+        assertEquals(1, mockWebServer.requestCount)
+        assertEquals(0, refresherCallCount)
+        assertEquals(0, rejectionEventCount)
+        assertEquals(REJECTED_KEY, apiKeyStorage.getSharedPrefApiKey())
     }
 
     @Test

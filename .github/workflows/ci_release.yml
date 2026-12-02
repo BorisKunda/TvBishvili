@@ -1,0 +1,57 @@
+# Name shown in the "Actions" tab on GitHub.
+name: MMovies Android Release
+
+# WHEN does this workflow start?
+# Only when you press "Run workflow" on GitHub (Actions tab, pick "MMovies Android Release").
+# There is no push or pull_request trigger, so it never starts by itself and can never block a pull request.
+on:
+  workflow_dispatch:
+
+# Read-only access to the repo: this workflow only reads the code and uploads files as artifacts.
+permissions:
+  contents: read
+
+jobs:
+
+  # Builds the release APK of both modules: :app (phone) and :tv.
+  release-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Download source code
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      # -PlocalTestSigning signs the release APKs with the debug key so they can be installed
+      # (sideloading only, not Google Play). This machine has no proxy.properties and no key files,
+      # so these APKs are the key-entry version: the user types their own keys.
+      - name: Build mobile and TV release APKs
+        run: bash ./gradlew :app:assembleRelease :tv:assembleRelease -PlocalTestSigning --stacktrace
+
+      - name: Save mobile release APK for download
+        uses: actions/upload-artifact@v7
+        with:
+          name: MMovies-mobile-release
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Save TV release APK for download
+        uses: actions/upload-artifact@v7
+        with:
+          name: MMovies-tv-release
+          path: tv/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14

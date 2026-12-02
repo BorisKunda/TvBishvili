@@ -14,7 +14,9 @@
 <br>
 [![Jetpack Compose](docs/badges/jetpack-compose.svg)](https://developer.android.com/compose) [![Room](docs/badges/room.svg)](https://developer.android.com/training/data-storage/room) [![Hilt](docs/badges/hilt.svg)](https://developer.android.com/training/dependency-injection/hilt-android) [![Retrofit](https://img.shields.io/badge/Retrofit-555)](https://lysine.dev/retrofit/) [![OkHttp](https://img.shields.io/badge/OkHttp-555)](https://lysine.dev/okhttp/)
 <br>
-[![TMDB](docs/badges/tmdb.svg)](https://developer.themoviedb.org/reference/getting-started) [![NewsAPI](docs/badges/newsapi.svg)](https://newsapi.org/) [![The Guardian](docs/badges/theguardianbadge.svg)](https://open-platform.theguardian.com/)
+[![TMDB](docs/badges/tmdb.svg)](https://developer.themoviedb.org/reference/getting-started) [![NewsAPI](docs/badges/newsapi.svg)](https://newsapi.org/docs/get-started) [![The Guardian](docs/badges/theguardianbadge.svg)](https://open-platform.theguardian.com/access/)
+<br>
+[![Gemini](https://img.shields.io/badge/Gemini-555555.svg?style=flat&logo=googlegemini&logoColor=8E75B2)](https://aistudio.google.com/docs/get-started)
 
 <table>
   <tr>
@@ -23,36 +25,32 @@
   </tr>
   <tr>
     <td align="center">
-      <a href="docs/demos/MMoviesMobileDemoOptimized.gif">
+      <a href="docs/demos/MobileDemo.gif">
         <img src="docs/demos/MobileDemoThumbnail.png" alt="Watch the Android Mobile GIF demo" height="250">
       </a>
     </td>
     <td align="center">
-      <a href="docs/demos/MMoviesTvDemoOptimized.gif">
-        <img src="docs/demos/MMoviesTvDemoThumbnail.png" alt="Watch the Android TV GIF demo" height="250">
+      <a href="docs/demos/TvDemo.gif">
+        <img src="docs/demos/TvDemoThumbnail.png" alt="Watch the Android TV GIF demo" height="250">
       </a>
     </td>
   </tr>
 </table>
 
 <p>▶️ Click a preview thumbnail to watch the GIF demo</p>
-<p>
-  View full-size GIFs:
-  <a href="docs/demos/MMoviesMobileDemo.gif">Android Mobile</a>
-  · <a href="docs/demos/MMoviesTvDemo.gif">Android TV</a>
-</p>
 
 ## Table of Contents
 
-- [Features](#features)
-- [Architecture](#architecture)
-- [Tech Stack](#tech-stack)
-- [Getting Started](#getting-started)
-- [Screenshots](#screenshots)
-- [Limitations](#limitations)
-- [License and Attribution](#license-and-attribution)
+- [🧩Features](#features)
+- [🏗️Architecture](#architecture)
+- [🔁CI](#ci)
+- [🧰Tech Stack](#tech-stack)
+- [🚀Getting Started](#getting-started)
+- [📸Screenshots](#screenshots)
+- [🚧Limitations](#limitations)
+- [⚖️License and Attribution](#license-and-attribution)
 
-## Features
+## 🧩Features
 
 ### Browse Movies and TV Series · Powered by TMDB
 
@@ -83,7 +81,7 @@
 
 ### AI Recommendations · Powered by Google Gemini
 
-- Discover personalized movie and TV series recommendations based on your favorites (Android TV)
+- Discover personalized movie and TV series recommendations based on your favorites (Android TV & Mobile)
 
 ### Localization
 
@@ -94,10 +92,9 @@
 
 - Wear OS support
 - Full Hebrew and Russian localization on Android TV
-- AI recommendations on mobile
 - Voice search on mobile
 
-## Architecture
+## 🏗️Architecture
 
 TvBishvili uses MVVM with a layered architecture. Compose screens observe UI state exposed by ViewModels through StateFlow. ViewModels call repository interfaces defined in the domain layer, while the data layer implements those interfaces using Retrofit, Room, and SharedPreferences. Hilt provides dependency injection.
 
@@ -121,7 +118,43 @@ flowchart LR
   REMOTE --> APIS
 ```
 
-## Tech Stack
+## 🔁CI
+
+TvBishvili uses two GitHub Actions workflows. [`ci_debug`](.github/workflows/ci_debug.yml) checks every change automatically. [`ci_release`](.github/workflows/ci_release.yml) builds release APKs only when it is started by hand. There is no automated deployment.
+
+### When they run
+
+- `ci_debug` runs on every pull request, when it is opened, receives new commits, or is reopened
+- `ci_debug` also runs on every push to `master`, which means every merge
+- A new commit on a pull request cancels that pull request's older run. Runs on `master` are never cancelled.
+- `ci_release` never starts by itself. It runs only when you press **Run workflow** in the Actions tab, so it can never block a pull request.
+
+### Jobs in `ci_debug`
+
+The first three jobs run in parallel, each on its own Ubuntu runner with JDK 21 and the Android SDK:
+
+| Job | What it does | Output |
+|---|---|---|
+| `lint` | Runs Android lint (`:app:lintDebug`) | Lint report |
+| `build` | Builds the mobile and Android TV debug APKs (`:app:assembleDebug :tv:assembleDebug`) | Both debug APKs |
+| `unit-test` | Runs all JVM and Robolectric unit tests (`testDebugUnitTest`) across modules, with no emulator | Unit test report |
+| `all-tests-passed` | Waits for the three jobs above and fails if any of them did not succeed | One pass/fail result for the whole run |
+
+Reports and APKs are saved as workflow artifacts and kept for 7 days.
+
+### Release workflow
+
+`ci_release` builds the mobile and Android TV release APKs (`:app:assembleRelease :tv:assembleRelease`) and saves them as workflow artifacts for 14 days. The APKs are signed with the debug key, so they are meant for sideloading, not for Google Play.
+
+### Details
+
+- **Single gate:** `all-tests-passed` gives one status to require before merging into `master`, instead of listing each job.
+- **Caching:** Gradle dependencies are cached, and so are the Robolectric Android jars. Pull requests only read the Robolectric cache, and only runs on `master` save it.
+- **No private files:** the workflows need no secrets. `google-services.json` and the API-key files are not in the repository, and the project builds without them.
+- **Permissions:** both workflows have read-only access to the repository contents.
+- **Tests:** unit tests run on the JVM and Robolectric. Instrumented (emulator) tests are not part of CI.
+
+## 🧰Tech Stack
 
 | Area | Technology |
 |---|---|
@@ -141,32 +174,40 @@ flowchart LR
 | Image loading | Coil 3 |
 | Animation | Lottie |
 | Mobile video playback | android-youtube-player (WebView-based YouTube player library) |
-| Crash reporting | Firebase Crashlytics (Mobile) |
+| Crash reporting | Firebase Crashlytics (Mobile, optional) |
 | Leak detection | LeakCanary (debug builds) |
 | Test libraries | JUnit, Espresso, Compose UI Test, MockWebServer |
+| CI | GitHub Actions: lint, mobile and TV debug builds, JVM/Robolectric unit tests, all-tests-passed gate, manual release build |
 
 Release builds enable R8 code shrinking and resource shrinking.
 
-## Getting Started
+## 🚀Getting Started
 
 ### Build Requirements
 
 - Android Studio compatible with Android Gradle Plugin 9.2.1
 - JDK 21 for the Gradle daemon; Java 17 source/target compatibility
 - Android SDK Platform 37
-- For mobile builds, a Firebase configuration file at `app/google-services.json`, registered for the application ID `com.bk.mmovies`
+- Optional: a Firebase configuration file at `app/google-services.json`, registered for the application ID `com.bk.mmovies`, to enable Crashlytics crash reporting in the mobile app. Without it the project builds and runs normally, with no crash reporting
 
 ### Build and Run
 
 1. Clone or download this repository
 2. Open the project in Android Studio
 3. Configure JDK 21 as the Gradle JDK and install Android SDK Platform 37
-4. For mobile builds, add your Firebase configuration file at `app/google-services.json`
-5. Sync the project with Gradle
-6. Select the `app` module for mobile or the `tv` module for Android TV
-7. Choose a matching device or emulator and click **Run**
+4. Sync the project with Gradle
+5. Select the `app` module for mobile or the `tv` module for Android TV
+6. Choose a matching device or emulator and click **Run**
+
+### Try the APK
+
+A pre-built APK, when attached to a release on the GitHub Releases page, needs no API keys, so you can install it and use the app straight away. It is signed with the debug key, so it is intended for sideloading on a phone or an Android TV device, not for Google Play.
+
+When you build the project from source, the app asks you for your own keys as described below.
 
 ### TMDB Setup
+
+This setup applies when you build from source.
 
 1. Obtain your own [TMDB API key](https://developer.themoviedb.org/docs/getting-started)
 2. Open the app and enter the **API Key (v3 auth)** value when prompted
@@ -182,13 +223,13 @@ Additional keys are required for the features you want to use:
 |---|---|---|
 | [NewsAPI](https://newsapi.org/docs/get-started) | Entertainment news | Mobile |
 | [The Guardian](https://open-platform.theguardian.com/access/) | Entertainment news | Android TV |
-| [Google AI Studio](https://ai.google.dev/gemini-api/docs/get-started) | Gemini-powered AI recommendations | Android TV |
+| [Google AI Studio](https://ai.google.dev/gemini-api/docs/get-started) | Gemini-powered AI recommendations | Mobile and Android TV |
 
 Enter each key in the app when prompted by the corresponding feature.
 
 The repository does not supply API keys. Local API-key configuration files are excluded from version control through `.gitignore`, so you must provide your own keys.
 
-## Screenshots
+## 📸Screenshots
 
 <details>
 <summary><strong>Phone — Authentication</strong></summary>
@@ -549,12 +590,12 @@ The repository does not supply API keys. Local API-key configuration files are e
 </table>
 </details>
 
-## Limitations
+## 🚧Limitations
 
 - **AI recommendations:** Availability depends on the quota and rate limits of your Gemini API project; recommendations may be temporarily unavailable when these limits are reached
 - **Partial translations:** TMDB does not provide Russian and Hebrew translations for all content, so some details may appear in English or their original language
 
-## License and Attribution
+## ⚖️License and Attribution
 
 TvBishvili is a free, non-commercial personal project with no advertising.
 
@@ -574,17 +615,17 @@ Third-party libraries and content remain subject to their respective licenses an
 
 - **NewsAPI · Mobile:** News headlines are provided through [NewsAPI](https://newsapi.org), with content belonging to the respective publishers and rights holders
 - **The Guardian · Android TV:** News content is provided through [The Guardian Open Platform](https://open-platform.theguardian.com)
-- **Google Gemini · Android TV:** Optional AI recommendations are generated using Google's Gemini API with a user-provided API key
+- **Google Gemini · Mobile and Android TV:** Optional AI recommendations are generated using Google's Gemini API
 
 Third-party content, images, and trademarks belong to their respective rights holders. TvBishvili claims no ownership of them. Use of third-party services is subject to their applicable terms and privacy policies.
 
 ### Privacy
 
-TMDB credentials are used to authenticate directly with TMDB. A session identifier and account ID are stored locally to keep users signed in. Guest access is also available.
+TMDB credentials are used only to sign in to your TMDB account. A session identifier and account ID are stored locally to keep users signed in. Guest access is also available.
 
 TvBishvili does not use advertising or collect usage analytics. Requests needed for enabled features are sent to the relevant service providers, including TMDB, news providers, and Google Gemini.
 
-The mobile app uses Firebase Crashlytics for crash reporting. Crash reports and diagnostic information may be sent to Google Firebase to help identify and resolve stability issues.
+Mobile builds that include a Firebase configuration file use Firebase Crashlytics for crash reporting. Crash reports and diagnostic information may be sent to Google Firebase to help identify and resolve stability issues.
 
 Optional voice search on Android TV uses the device's speech recognition service, which may process audio on its provider's servers. Microphone access requires permission and can be revoked in device settings.
 

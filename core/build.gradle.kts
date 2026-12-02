@@ -45,6 +45,15 @@ val guardianApiKey: String = run {
     properties.getProperty("GUARDIAN_API_KEY", "")
 }
 
+val proxyBaseUrl: String = run {
+    val properties = Properties()
+    val propertiesFile = rootProject.file("proxy.properties")
+    if (propertiesFile.exists()) {
+        propertiesFile.inputStream().use { properties.load(it) }
+    }
+    properties.getProperty("PROXY_BASE_URL", "")
+}
+
 android {
     namespace = "com.bk.mmovies.core"
     compileSdk {
@@ -57,6 +66,7 @@ android {
         buildConfigField("String", "NEWS_API_KEY", "\"$newsApiKey\"")
         buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
         buildConfigField("String", "GUARDIAN_API_KEY", "\"$guardianApiKey\"")
+        buildConfigField("String", "PROXY_BASE_URL", "\"$proxyBaseUrl\"")
     }
 
     compileOptions {

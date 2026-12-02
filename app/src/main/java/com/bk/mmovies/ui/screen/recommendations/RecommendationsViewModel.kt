@@ -4,9 +4,6 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bk.mmovies.core.R as CoreR
-import com.bk.mmovies.data.GEMINI_API_KEY_REMOTE_CONFIG_PARAMETER
-import com.bk.mmovies.data.RemoteApiKeyFetchResult
-import com.bk.mmovies.data.RemoteApiKeyFetcher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.bk.mmovies.data.mapper.CatalogItemMapper
 import com.bk.mmovies.data.source.local.preferences.RecommendationsDiskCacheSharedPrefs
@@ -54,7 +51,6 @@ class RecommendationsViewModel @Inject constructor(
         private val searchRepository: SearchRepository,
         private val catalogItemMapper: CatalogItemMapper,
         private val recommendationsDiskCache: RecommendationsDiskCacheSharedPrefs,
-        private val remoteApiKeyFetcher: RemoteApiKeyFetcher,
         @ApplicationContext private val context: Context
                                                   ) : ViewModel() {
 
@@ -77,7 +73,6 @@ class RecommendationsViewModel @Inject constructor(
     private var consecutiveFailures = 0
 
     private var loadJob: Job? = null
-    private var hasTriedRemoteKeyAfterRejection = false
 
     private data class MemoryCache(
             val accountId: Int,
@@ -115,20 +110,8 @@ class RecommendationsViewModel @Inject constructor(
         }
         loadJob = viewModelScope.launch {
             if (!aiRecommendationRepository.hasApiKey()) {
-                when (val fetchResult = remoteApiKeyFetcher.fetchApiKey(GEMINI_API_KEY_REMOTE_CONFIG_PARAMETER)) {
-                    is RemoteApiKeyFetchResult.Fetched       -> aiRecommendationRepository.saveSharedPrefApiKey(fetchResult.apiKey)
-                    RemoteApiKeyFetchResult.ConnectionFailed -> {
-                        _screenState.value = RecommendationsScreenState.Error(
-                                context.getString(CoreR.string.error_ai_recommendations_failed),
-                                isConnectivityFailure = true
-                                                                             )
-                        return@launch
-                    }
-                    RemoteApiKeyFetchResult.KeyNotDelivered  -> {
-                        _screenState.value = RecommendationsScreenState.NeedsApiKey(missingKey = true)
-                        return@launch
-                    }
-                }
+                _screenState.value = RecommendationsScreenState.NeedsApiKey(missingKey = true)
+                return@launch
             }
             val favorites = when (val outcome = fetchFavorites(accountId, sessionId)) {
                 is FavoritesOutcome.Loaded -> outcome.items
@@ -170,7 +153,6 @@ class RecommendationsViewModel @Inject constructor(
 
             when (val result = aiRecommendationRepository.getRecommendations(favorites)) {
                 is RecommendationResult.Success -> {
-                    hasTriedRemoteKeyAfterRejection = false
                     consecutiveFailures = 0
                     val items = resolveSuggestions(result.suggestions)
                             .filterNot { (it.id to it.mediaType) in allFavoriteKeys }
@@ -225,22 +207,8 @@ class RecommendationsViewModel @Inject constructor(
         else -> null
     }
 
-    // A key Google rejects may just be outdated in Remote Config's favor: one
-    // re-fetch is tried before asking the user for their own key.
-    private suspend fun handleRejectedApiKey() {
-        val rejectedKey = aiRecommendationRepository.getSharedPrefApiKey()
+    private fun handleRejectedApiKey() {
         aiRecommendationRepository.removeSharedPrefApiKey()
-        if (!hasTriedRemoteKeyAfterRejection) {
-            hasTriedRemoteKeyAfterRejection = true
-            val fetchResult = remoteApiKeyFetcher.fetchApiKey(GEMINI_API_KEY_REMOTE_CONFIG_PARAMETER)
-            val replacementKey = (fetchResult as? RemoteApiKeyFetchResult.Fetched)?.apiKey
-            if (replacementKey != null && replacementKey != rejectedKey) {
-                aiRecommendationRepository.saveSharedPrefApiKey(replacementKey)
-                load()
-                return
-            }
-        }
-        hasTriedRemoteKeyAfterRejection = false
         _messageEvent.tryEmit(context.getString(CoreR.string.toast_invalid_api_key))
         _screenState.value = RecommendationsScreenState.NeedsApiKey(missingKey = false)
     }

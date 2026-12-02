@@ -45,6 +45,9 @@ android {
 
     buildTypes {
         release {
+            if (project.hasProperty("localTestSigning")) {
+                signingConfig = signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

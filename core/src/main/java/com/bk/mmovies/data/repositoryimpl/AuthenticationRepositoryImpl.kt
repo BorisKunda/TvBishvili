@@ -5,7 +5,9 @@ import com.bk.mmovies.core.R
 import com.bk.mmovies.data.source.local.LocalSessionDataCleaner
 import com.bk.mmovies.data.source.local.preferences.AuthCredentialsSharedPrefs
 import com.bk.mmovies.data.source.remote.AVATAR_PATH_SIZE_SEGMENT
+import com.bk.mmovies.data.source.remote.IS_PROXY_ENABLED
 import com.bk.mmovies.data.source.remote.NetworkManager
+import com.bk.mmovies.data.source.remote.PROXY_PLACEHOLDER_API_KEY
 import com.bk.mmovies.data.source.remote.TMDB_ERROR_CODE_INVALID_API_KEY
 import com.bk.mmovies.data.source.remote.TMDB_ERROR_CODE_SUSPENDED_API_KEY
 import com.bk.mmovies.data.source.remote.TMDB_IMAGE_BASE_URL
@@ -202,6 +204,7 @@ class AuthenticationRepositoryImpl @Inject constructor(
 
     override fun getSharedPrefApiKey(): String? {
         return authCredentialsSharedPrefs.getSharedPrefApiKey()
+                ?: PROXY_PLACEHOLDER_API_KEY.takeIf { IS_PROXY_ENABLED }
     }
 
     override fun removeSharedPrefApiKey() {
