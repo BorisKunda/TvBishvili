@@ -20,6 +20,11 @@ newsapi.properties
 tmdb.properties
 gemini.properties
 guardian.properties
+proxy.properties
+.wrangler/
+.dev.vars
+.env
+node_modules/
 google-services.json
 .claude/settings.local.json
 .claude/settings.json

@@ -3,11 +3,11 @@ package com.bk.mmovies.data.source.remote
 import com.bk.mmovies.core.BuildConfig
 
 const val GUARDIAN_WEBPAGE_GET_STARTED = "https://open-platform.theguardian.com/access/"
-const val GUARDIAN_API_BASE_URL = "https://content.guardianapis.com/"
+val GUARDIAN_API_BASE_URL: String = proxiedBaseUrl("https://content.guardianapis.com/", "guardian", "")
 
 // Supplied at build time from the gitignored guardian.properties (see
 // core/build.gradle.kts) rather than committed as a literal.
-val GUARDIAN_API_KEY: String = BuildConfig.GUARDIAN_API_KEY
+val GUARDIAN_API_KEY: String = apiKeyOrProxyPlaceholder(BuildConfig.GUARDIAN_API_KEY)
 const val GUARDIAN_SEARCH_ENDPOINT = "search"
 const val QUERY_PARAM_GUARDIAN_SECTION = "section"
 const val QUERY_PARAM_GUARDIAN_PAGE = "page"

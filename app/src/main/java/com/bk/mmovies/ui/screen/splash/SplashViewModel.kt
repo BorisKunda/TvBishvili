@@ -4,8 +4,6 @@ import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bk.mmovies.connectivity.InternetMonitor
-import com.bk.mmovies.data.RemoteApiKeyFetchResult
-import com.bk.mmovies.data.RemoteApiKeyFetcher
 import com.bk.mmovies.domain.model.result.ApiKeyValidationResult
 import com.bk.mmovies.domain.repository.AuthenticationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,7 +28,6 @@ private const val MAX_NETWORK_CHANGE_RETRIES = 2
 @HiltViewModel
 class SplashViewModel @Inject constructor(
         private val authenticationRepository: AuthenticationRepository,
-        private val remoteApiKeyFetcher: RemoteApiKeyFetcher,
         private val internetMonitor: InternetMonitor
                                          ) : ViewModel() {
 
@@ -123,37 +120,9 @@ class SplashViewModel @Inject constructor(
         }
     }
 
-    private fun connectionProblemReadiness(): ApiKeyReadiness {
-        return if (internetMonitor.isInternetAvailable.value) {
-            ApiKeyReadiness.ServerUnreachable
-        } else {
-            ApiKeyReadiness.Offline
-        }
-    }
-
-    private suspend fun restoreApiKeyFromRemoteConfig(): ApiKeyReadiness {
-        val remoteApiKey = when (val fetchResult = remoteApiKeyFetcher.fetchApiKey()) {
-            is RemoteApiKeyFetchResult.Fetched         -> fetchResult.apiKey
-            RemoteApiKeyFetchResult.ConnectionFailed   -> return connectionProblemReadiness()
-            RemoteApiKeyFetchResult.KeyNotDelivered    -> return ApiKeyReadiness.NeedsManualEntry
-        }
-        authenticationRepository.saveSharedPrefApiKey(remoteApiKey)
-        return when (val validationResult = authenticationRepository.getApiKeyValidationResult()) {
-            is ApiKeyValidationResult.Failure -> {
-                authenticationRepository.removeSharedPrefApiKey()
-                if (validationResult.isConnectivityFailure) {
-                    connectionProblemReadiness()
-                } else {
-                    ApiKeyReadiness.NeedsManualEntry
-                }
-            }
-            ApiKeyValidationResult.Success    -> ApiKeyReadiness.Ready
-        }
-    }
-
     private suspend fun ensureApiKeyReadiness(): ApiKeyReadiness {
         if (authenticationRepository.getSharedPrefApiKey() == null) {
-            return restoreApiKeyFromRemoteConfig()
+            return ApiKeyReadiness.NeedsManualEntry
         }
         return ApiKeyReadiness.Ready
     }

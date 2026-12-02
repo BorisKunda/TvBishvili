@@ -4,14 +4,14 @@ import com.bk.mmovies.core.BuildConfig
 
 const val GOOGLE_AI_STUDIO_WEBPAGE_API_KEYS = "https://aistudio.google.com/api-keys"
 const val GOOGLE_AI_STUDIO_WEBPAGE_GETTING_STARTED = "https://aistudio.google.com/docs/get-started"
-const val GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/"
+val GEMINI_API_BASE_URL: String = proxiedBaseUrl("https://generativelanguage.googleapis.com/", "gemini", "")
 
 // Supplied at build time from the gitignored gemini.properties (see
 // core/build.gradle.kts) rather than committed as a literal - falls back to
 // an empty string so a fresh clone still compiles, just without a working
 // AI recommendation call until a key is added. Used as the fallback in
 // AiRecommendationRepositoryImpl when no runtime key has been saved yet.
-val GEMINI_API_KEY: String = BuildConfig.GEMINI_API_KEY
+val GEMINI_API_KEY: String = apiKeyOrProxyPlaceholder(BuildConfig.GEMINI_API_KEY)
 const val GEMINI_MODEL = "gemini-3.1-flash-lite"
 
 // Every Gemini model the app knows about, in preference order. Each one has a
