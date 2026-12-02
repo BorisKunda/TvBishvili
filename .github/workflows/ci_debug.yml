@@ -57,20 +57,6 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # app/google-services.json is private, so it is not in git.
-      # It is stored as a GitHub "secret" and written back to a file here.
-      - name: Restore Firebase configuration
-        # "env" = environment variable for this step, filled from the repository secret.
-        env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-        # "run" = type shell commands (bash on Ubuntu). The "|" lets you write several lines.
-        run: |
-          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
-            echo "Missing GOOGLE_SERVICES_JSON repository secret."
-            exit 1
-          fi
-          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-
       # The real work of this job: run Android lint through Gradle.
       - name: Run Android lint
         run: bash ./gradlew :app:lintDebug --stacktrace
@@ -110,16 +96,6 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
-
-      - name: Restore Firebase configuration
-        env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-        run: |
-          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
-            echo "Missing GOOGLE_SERVICES_JSON repository secret."
-            exit 1
-          fi
-          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
 
       # Build the debug APK of both modules: :app (phone) and :tv.
       - name: Build mobile and TV debug APKs
@@ -164,16 +140,6 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
-
-      - name: Restore Firebase configuration
-        env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-        run: |
-          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
-            echo "Missing GOOGLE_SERVICES_JSON repository secret."
-            exit 1
-          fi
-          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
 
       # Robolectric downloads its simulated Android jar into ~/.m2, which the Gradle cache does not cover.
       # Pull requests only READ this cache. Only runs on master SAVE it.
