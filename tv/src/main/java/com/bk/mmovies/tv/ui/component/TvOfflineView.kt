@@ -19,18 +19,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.bk.mmovies.tv.R
+import com.bk.mmovies.tv.input.isTowardLayoutStart
 
 // Same soft red as the phone app's error_soft_red.
 private val offlineIconTint = Color(0xFFFFB4AB)
@@ -50,6 +51,7 @@ fun TvOfflineView(
         navRailFocusRequester: FocusRequester? = null
                  ) {
     val context = LocalContext.current
+    val layoutDirection = LocalLayoutDirection.current
 
     Column(
             modifier = modifier
@@ -87,7 +89,7 @@ fun TvOfflineView(
                     modifier = Modifier.onPreviewKeyEvent { keyEvent ->
                         if (navRailFocusRequester != null &&
                             keyEvent.type == KeyEventType.KeyDown &&
-                            keyEvent.key == Key.DirectionLeft
+                            keyEvent.key.isTowardLayoutStart(layoutDirection)
                         ) {
                             runCatching { navRailFocusRequester.requestFocus() }
                             true

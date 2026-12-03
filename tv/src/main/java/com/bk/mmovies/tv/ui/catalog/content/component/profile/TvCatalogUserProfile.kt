@@ -35,6 +35,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -43,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.bk.mmovies.core.R as CoreR
 import com.bk.mmovies.tv.R
+import com.bk.mmovies.tv.input.isTowardLayoutEnd
+import com.bk.mmovies.tv.input.isTowardLayoutStart
 import com.bk.mmovies.tv.theme.tvHeaderTextStyle
 
 private val avatarSize = 30.dp
@@ -81,6 +84,7 @@ fun TvProfileHeader(
         onClick: () -> Unit = {}
                     ) {
     val displayName = if (isGuest) stringResource(R.string.guest_label) else name
+    val layoutDirection = LocalLayoutDirection.current
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     // The clickable/focusable area is on this inner Row rather than the
@@ -97,11 +101,11 @@ fun TvProfileHeader(
                             when {
                                 keyEvent.type != KeyEventType.KeyDown -> false
                                 onNavigateBack != null &&
-                                        (keyEvent.key == Key.DirectionDown || keyEvent.key == Key.DirectionLeft) -> {
+                                        (keyEvent.key == Key.DirectionDown || keyEvent.key.isTowardLayoutStart(layoutDirection)) -> {
                                     onNavigateBack()
                                     true
                                 }
-                                keyEvent.key == Key.DirectionUp || keyEvent.key == Key.DirectionRight -> true
+                                keyEvent.key == Key.DirectionUp || keyEvent.key.isTowardLayoutEnd(layoutDirection) -> true
                                 else -> false
                             }
                         }

@@ -47,10 +47,13 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.bk.mmovies.tv.R
+import com.bk.mmovies.tv.input.isTowardLayoutEnd
+import com.bk.mmovies.tv.input.isTowardLayoutStart
 import com.bk.mmovies.tv.theme.tvHeaderTextStyle
 
 @Composable
@@ -61,6 +64,7 @@ fun TvSearchRow(
         navRailFocusRequester: FocusRequester? = null
                         ) {
     val focusManager = LocalFocusManager.current
+    val layoutDirection = LocalLayoutDirection.current
     val clearButtonFocusRequester = remember { FocusRequester() }
     val micButtonFocusRequester = remember { FocusRequester() }
     val context = LocalContext.current
@@ -130,15 +134,15 @@ fun TvSearchRow(
                                     focusManager.moveFocus(FocusDirection.Down)
                                     true
                                 }
-                                keyEvent.key == Key.DirectionRight && query.isNotEmpty() -> {
+                                keyEvent.key.isTowardLayoutEnd(layoutDirection) && query.isNotEmpty() -> {
                                     runCatching { clearButtonFocusRequester.requestFocus() }
                                     true
                                 }
-                                keyEvent.key == Key.DirectionRight && query.isEmpty() -> {
+                                keyEvent.key.isTowardLayoutEnd(layoutDirection) && query.isEmpty() -> {
                                     runCatching { micButtonFocusRequester.requestFocus() }
                                     true
                                 }
-                                keyEvent.key == Key.DirectionLeft && query.isEmpty() && navRailFocusRequester != null -> {
+                                keyEvent.key.isTowardLayoutStart(layoutDirection) && query.isEmpty() && navRailFocusRequester != null -> {
                                     runCatching { navRailFocusRequester.requestFocus() }
                                     true
                                 }

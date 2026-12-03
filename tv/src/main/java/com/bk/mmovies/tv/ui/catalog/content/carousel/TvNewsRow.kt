@@ -31,12 +31,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.bk.mmovies.core.R as CoreR
 import com.bk.mmovies.domain.model.NewsItem
+import com.bk.mmovies.tv.input.isTowardLayoutEnd
+import com.bk.mmovies.tv.input.isTowardLayoutStart
 import com.bk.mmovies.tv.theme.tvContentTextStyle
 import com.bk.mmovies.tv.theme.tvHeaderTextStyle
 
@@ -118,6 +120,7 @@ private fun TvNewsCard(
                        ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
+    val layoutDirection = LocalLayoutDirection.current
 
     Box(
             modifier = Modifier
@@ -140,13 +143,13 @@ private fun TvNewsCard(
                                     when {
                                         leftFocusRequester != null &&
                                                 keyEvent.type == KeyEventType.KeyDown &&
-                                                keyEvent.key == Key.DirectionLeft  -> {
+                                                keyEvent.key.isTowardLayoutStart(layoutDirection) -> {
                                             runCatching { leftFocusRequester.requestFocus() }
                                             true
                                         }
                                         isLast &&
                                                 keyEvent.type == KeyEventType.KeyDown &&
-                                                keyEvent.key == Key.DirectionRight -> true
+                                                keyEvent.key.isTowardLayoutEnd(layoutDirection) -> true
                                         else                                       -> false
                                     }
                                 }

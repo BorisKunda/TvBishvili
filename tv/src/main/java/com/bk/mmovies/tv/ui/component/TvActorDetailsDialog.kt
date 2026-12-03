@@ -48,6 +48,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -69,6 +70,8 @@ import com.bk.mmovies.data.source.remote.CAST_PROFILE_PATH_SIZE_SEGMENT
 import com.bk.mmovies.AppDevice
 import com.bk.mmovies.domain.model.CastMemberModel
 import com.bk.mmovies.tv.R
+import com.bk.mmovies.tv.input.isTowardLayoutEnd
+import com.bk.mmovies.tv.input.isTowardLayoutStart
 import com.bk.mmovies.core.R as CoreR
 import com.bk.mmovies.domain.model.PersonDetailsModel
 import com.bk.mmovies.ui.component.LoaderView
@@ -151,6 +154,7 @@ private fun TvActorDetailsDialogSurface(
         onRetry: () -> Unit
                                        ) {
     val coroutineScope = rememberCoroutineScope()
+    val layoutDirection = LocalLayoutDirection.current
 
     Surface(
             modifier = Modifier
@@ -158,10 +162,10 @@ private fun TvActorDetailsDialogSurface(
                     .fillMaxHeight(dialogHeightFraction)
                     .onKeyEvent { keyEvent ->
                         if (keyEvent.type != KeyEventType.KeyDown) return@onKeyEvent false
-                        val step = when (keyEvent.key) {
-                            Key.DirectionDown -> SCROLL_STEP_PX
-                            Key.DirectionUp   -> -SCROLL_STEP_PX
-                            Key.DirectionRight -> {
+                        val step = when {
+                            keyEvent.key == Key.DirectionDown -> SCROLL_STEP_PX
+                            keyEvent.key == Key.DirectionUp   -> -SCROLL_STEP_PX
+                            keyEvent.key.isTowardLayoutEnd(layoutDirection) -> {
                                 runCatching { closeFocusRequester.requestFocus() }
                                 return@onKeyEvent true
                             }
@@ -231,7 +235,7 @@ private fun TvActorDetailsDialogSurface(
                                 .align(Alignment.TopEnd)
                                 .focusRequester(closeFocusRequester)
                                 .onPreviewKeyEvent { keyEvent ->
-                                    val returnsToContent = keyEvent.key == Key.DirectionLeft || keyEvent.key == Key.DirectionDown
+                                    val returnsToContent = keyEvent.key.isTowardLayoutStart(layoutDirection) || keyEvent.key == Key.DirectionDown
                                     if (keyEvent.type == KeyEventType.KeyDown && returnsToContent) {
                                         runCatching { contentFocusRequester.requestFocus() }
                                         true

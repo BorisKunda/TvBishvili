@@ -15,11 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.bk.mmovies.core.R as CoreR
 import com.bk.mmovies.domain.model.CatalogItem
 import com.bk.mmovies.tv.R
+import com.bk.mmovies.tv.input.isTowardLayoutStart
 import com.bk.mmovies.tv.theme.tvHeaderTextStyle
 import com.bk.mmovies.tv.ui.catalog.TvCatalogScreenState
 import com.bk.mmovies.tv.ui.catalog.content.carousel.TvRecommendationsRow
@@ -66,6 +67,8 @@ private fun RecommendationsMessage(
         onRetryClicked: (() -> Unit)? = null,
         navRailFocusRequester: FocusRequester? = null
                                   ) {
+    val layoutDirection = LocalLayoutDirection.current
+
     Column(
             modifier = Modifier.fillMaxWidth()
           ) {
@@ -95,7 +98,7 @@ private fun RecommendationsMessage(
                     modifier = Modifier.onPreviewKeyEvent { keyEvent ->
                         if (navRailFocusRequester != null &&
                             keyEvent.type == KeyEventType.KeyDown &&
-                            keyEvent.key == Key.DirectionLeft
+                            keyEvent.key.isTowardLayoutStart(layoutDirection)
                         ) {
                             runCatching { navRailFocusRequester.requestFocus() }
                             true
