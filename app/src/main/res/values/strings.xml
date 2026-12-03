@@ -159,6 +159,8 @@
     <string name="terms_tmdb_attribution_body">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
     <string name="terms_content_ownership_heading">Content Ownership</string>
     <string name="terms_content_ownership_body">All movie and TV show data, images, and related content displayed in this app are sourced from The Movie Database (TMDB) and belong to TMDB and its content providers. TvBishvili does not own, and makes no claim to, this content.</string>
+    <string name="terms_gemini_attribution_heading">Gemini Attribution</string>
+    <string name="terms_gemini_attribution_body">AI-powered Recommendations, when enabled, are generated using Google\'s Gemini API. Depending on how the app was built, you may need to supply your own Gemini API key.</string>
     <string name="terms_data_accuracy_heading">Data Accuracy</string>
     <string name="terms_data_accuracy_body">Content is provided by TMDB \"as is.\" Neither TMDB nor the developer of this app guarantees that the information shown is accurate, complete, or up to date. Details may be missing, outdated, or incorrect.</string>
     <string name="terms_no_warranty_heading">No Warranty</string>
@@ -181,13 +183,13 @@
     <string name="privacy_policy_title">Privacy Policy</string>
     <string name="privacy_policy_intro">TvBishvili is a free, non-commercial personal project. This policy explains what information the app handles and how.</string>
     <string name="privacy_policy_account_heading">Account Credentials</string>
-    <string name="privacy_policy_account_body">When you log in, your TMDB username and password are sent directly to TMDB\'s servers to create a session and are never stored or seen by anyone other than TMDB. You can also use the app as a guest without providing any credentials.</string>
+    <string name="privacy_policy_account_body">When you log in, your TMDB username and password are sent over encrypted connections to TMDB to create a session, and may pass through a relay server run by the developer. Neither the app nor the relay stores or logs them. Account requests, such as favorites, include your session identifier and may use the same relay. You can also use the app as a guest without providing any credentials.</string>
     <string name="privacy_policy_local_storage_heading">Locally Stored Data</string>
-    <string name="privacy_policy_local_storage_body">The app stores your TMDB session identifier and account ID on your device to keep you signed in. This data stays on your device and is removed when you log out or clear the app\'s storage.</string>
+    <string name="privacy_policy_local_storage_body">The app stores your TMDB session identifier and account ID on your device to keep you signed in. The session identifier is sent only with your TMDB account requests, and this data is removed from the device when you log out or clear the app\'s storage. API keys that you enter are also stored on your device.</string>
     <string name="privacy_policy_third_party_heading">Third-Party Services</string>
-    <string name="privacy_policy_third_party_body">All movie and TV data, images, and account authentication are provided by The Movie Database (TMDB). Use of TMDB\'s services is subject to TMDB\'s own privacy policy.</string>
+    <string name="privacy_policy_third_party_body">Movie and TV data, images, and account authentication are provided by The Movie Database (TMDB). News headlines are provided by NewsAPI. Trailers are played through YouTube. AI-powered recommendations, when enabled, are provided by Google\'s Gemini API, which receives titles from your favorites with their type and release date. Requests to TMDB, NewsAPI, and Gemini may pass through a relay server run by the developer. Use of these services is subject to each provider\'s own privacy policy.</string>
     <string name="privacy_policy_no_collection_heading">No Analytics or Tracking</string>
-    <string name="privacy_policy_no_collection_body">TvBishvili does not collect analytics, does not use advertising, and does not share any data with third parties beyond the TMDB requests needed for the app to function.</string>
+    <string name="privacy_policy_no_collection_body">TvBishvili does not collect usage analytics and does not use advertising. Data is shared with third parties only as needed for the app\'s features, as described in this policy. Some builds also use Firebase Crashlytics, which may send crash reports and diagnostic information to Google to help fix stability problems.</string>
     <string name="privacy_policy_children_heading">Children\'s Privacy</string>
     <string name="privacy_policy_children_body">This app is not directed at children and does not knowingly collect information from children.</string>
     <string name="privacy_policy_changes_heading">Changes to This Policy</string>

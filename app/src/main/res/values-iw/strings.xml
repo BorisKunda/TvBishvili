@@ -159,6 +159,8 @@
     <string name="terms_tmdb_attribution_body">מוצר זה משתמש ב-API של TMDB אך אינו מאושר או מוסמך על ידי TMDB.</string>
     <string name="terms_content_ownership_heading">בעלות על התוכן</string>
     <string name="terms_content_ownership_body">כל הנתונים על סרטים וסדרות, התמונות והתוכן הקשור המוצגים באפליקציה זו מקורם ב-The Movie Database ‏(TMDB) ושייכים ל-TMDB ולספקי התוכן שלה. ל-TvBishvili אין בעלות על תוכן זה והיא אינה טוענת לזכויות עליו.</string>
+    <string name="terms_gemini_attribution_heading">ייחוס ל-Gemini</string>
+    <string name="terms_gemini_attribution_body">המלצות מבוססות בינה מלאכותית, כאשר מופעלות, נוצרות באמצעות ה-API של Gemini מבית Google. בהתאם לאופן שבו נבנתה האפליקציה, ייתכן שיהיה צורך לספק מפתח Gemini API משלך.</string>
     <string name="terms_data_accuracy_heading">דיוק הנתונים</string>
     <string name="terms_data_accuracy_body">התוכן מסופק על ידי TMDB \"כפי שהוא\". לא TMDB ולא מפתח האפליקציה מבטיחים שהמידע המוצג מדויק, שלם או מעודכן. פרטים מסוימים עשויים להיות חסרים, מיושנים או שגויים.</string>
     <string name="terms_no_warranty_heading">ללא אחריות</string>
@@ -181,13 +183,13 @@
     <string name="privacy_policy_title">מדיניות פרטיות</string>
     <string name="privacy_policy_intro">TvBishvili היא אפליקציה חינמית ולא מסחרית, פרויקט אישי. מדיניות זו מסבירה אילו נתונים האפליקציה מטפלת בהם וכיצד.</string>
     <string name="privacy_policy_account_heading">פרטי חשבון</string>
-    <string name="privacy_policy_account_body">בעת ההתחברות, שם המשתמש והסיסמה שלך ב-TMDB נשלחים ישירות לשרתי TMDB ליצירת הפעלה ואינם נשמרים או נראים לאף גורם מלבד TMDB. ניתן גם להשתמש באפליקציה כאורח ללא מסירת פרטי חשבון.</string>
+    <string name="privacy_policy_account_body">בעת ההתחברות, שם המשתמש והסיסמה שלך ב-TMDB נשלחים ל-TMDB בחיבורים מוצפנים ליצירת הפעלה, ועשויים לעבור דרך שרת תיווך שמפעיל המפתח. האפליקציה ושרת התיווך אינם שומרים אותם או רושמים אותם ביומנים. בקשות הקשורות לחשבון, כמו מועדפים, כוללות את מזהה ההפעלה שלך ועשויות לעבור דרך אותו שרת. ניתן גם להשתמש באפליקציה כאורח ללא מסירת פרטי חשבון.</string>
     <string name="privacy_policy_local_storage_heading">נתונים המאוחסנים במכשיר</string>
-    <string name="privacy_policy_local_storage_body">האפליקציה שומרת את מזהה ה-session ואת מזהה החשבון שלך ב-TMDB במכשיר שלך כדי לשמור אותך מחובר. נתונים אלה נשארים במכשיר שלך ונמחקים בעת התנתקות או ניקוי אחסון האפליקציה.</string>
+    <string name="privacy_policy_local_storage_body">האפליקציה שומרת את מזהה ההפעלה ואת מזהה החשבון שלך ב-TMDB במכשיר שלך כדי לשמור אותך מחובר. מזהה ההפעלה נשלח רק עם בקשות לחשבון ה-TMDB שלך, ונתונים אלה נמחקים מהמכשיר בעת התנתקות או ניקוי אחסון האפליקציה. גם מפתחות API שהזנת נשמרים במכשיר שלך.</string>
     <string name="privacy_policy_third_party_heading">שירותי צד שלישי</string>
-    <string name="privacy_policy_third_party_body">כל הנתונים על סרטים וסדרות, התמונות ואימות החשבון מסופקים על ידי The Movie Database ‏(TMDB). השימוש בשירותי TMDB כפוף למדיניות הפרטיות של TMDB עצמה.</string>
+    <string name="privacy_policy_third_party_body">נתונים על סרטים וסדרות, תמונות ואימות חשבון מסופקים על ידי The Movie Database ‏(TMDB). כותרות חדשות מסופקות על ידי NewsAPI. טריילרים מנוגנים באמצעות YouTube. המלצות מבוססות בינה מלאכותית, כאשר מופעלות, מסופקות על ידי ה-API של Gemini מבית Google, שמקבל כותרים מהמועדפים שלך יחד עם סוגם ותאריך יציאתם. בקשות ל-TMDB, ל-NewsAPI ול-Gemini עשויות לעבור דרך שרת תיווך שמפעיל המפתח. השימוש בשירותים אלה כפוף למדיניות הפרטיות של כל ספק בנפרד.</string>
     <string name="privacy_policy_no_collection_heading">ללא אנליטיקס או מעקב</string>
-    <string name="privacy_policy_no_collection_body">TvBishvili אינה אוספת נתוני אנליטיקס, אינה משתמשת בפרסום ואינה משתפת נתונים עם צדדים שלישיים מעבר לבקשות ל-TMDB הנחוצות לפעולת האפליקציה.</string>
+    <string name="privacy_policy_no_collection_body">TvBishvili אינה אוספת נתוני אנליטיקס על השימוש ואינה משתמשת בפרסום. נתונים משותפים עם צדדים שלישיים רק ככל הנדרש לתכונות האפליקציה, כמתואר במדיניות זו. בחלק מהגרסאות נעשה שימוש גם ב-Firebase Crashlytics, שעשוי לשלוח ל-Google דוחות קריסה ומידע אבחוני לצורך תיקון בעיות יציבות.</string>
     <string name="privacy_policy_children_heading">פרטיות ילדים</string>
     <string name="privacy_policy_children_body">אפליקציה זו אינה מיועדת לילדים ואינה אוספת ביודעין מידע מילדים.</string>
     <string name="privacy_policy_changes_heading">שינויים במדיניות זו</string>

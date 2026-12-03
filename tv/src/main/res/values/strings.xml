@@ -84,7 +84,7 @@
     <string name="terms_guardian_attribution_heading">Guardian Attribution</string>
     <string name="terms_guardian_attribution_body">The News section uses the Guardian Open Platform API to display movie and TV headlines. This content belongs to Guardian News &amp; Media Limited and is not owned by TvBishvili.</string>
     <string name="terms_gemini_attribution_heading">Gemini Attribution</string>
-    <string name="terms_gemini_attribution_body">AI-powered Recommendations, when enabled with a user-supplied Gemini API key, are generated using Google\'s Gemini API. This feature is not active until a valid API key is provided.</string>
+    <string name="terms_gemini_attribution_body">AI-powered Recommendations, when enabled, are generated using Google\'s Gemini API. Depending on how the app was built, you may need to supply your own Gemini API key.</string>
     <string name="terms_voice_search_heading">Voice Search</string>
     <string name="terms_voice_search_body">Voice search is optional and uses your device\'s speech recognition service, which is provided by Google and subject to Google\'s own terms. It is only active while you are using the microphone button in Search, and only if you grant microphone permission.</string>
     <string name="terms_data_accuracy_heading">Data Accuracy</string>
@@ -100,13 +100,13 @@
     <string name="privacy_policy_title">Privacy Policy</string>
     <string name="privacy_policy_intro">TvBishvili is a free, non-commercial personal project. This policy explains what information the app handles and how.</string>
     <string name="privacy_policy_account_heading">Account Credentials</string>
-    <string name="privacy_policy_account_body">When you log in, your TMDB username and password are sent directly to TMDB\'s servers to create a session and are never stored or seen by anyone other than TMDB. You can also use the app as a guest without providing any credentials.</string>
+    <string name="privacy_policy_account_body">When you log in, your TMDB username and password are sent over encrypted connections to TMDB to create a session, and may pass through a relay server run by the developer. Neither the app nor the relay stores or logs them. Account requests, such as favorites, include your session identifier and may use the same relay. You can also use the app as a guest without providing any credentials.</string>
     <string name="privacy_policy_local_storage_heading">Locally Stored Data</string>
-    <string name="privacy_policy_local_storage_body">The app stores your TMDB session identifier and account ID on your device to keep you signed in. This data stays on your device and is removed when you log out or clear the app\'s storage.</string>
+    <string name="privacy_policy_local_storage_body">The app stores your TMDB session identifier and account ID on your device to keep you signed in. The session identifier is sent only with your TMDB account requests, and this data is removed from the device when you log out or clear the app\'s storage. API keys that you enter are also stored on your device.</string>
     <string name="privacy_policy_voice_search_heading">Voice Search</string>
     <string name="privacy_policy_voice_search_body">If you use voice search, the app asks for microphone permission and listens only while you have pressed the microphone button in Search. Your speech is processed by your device\'s speech recognition service (provided by Google), which may send the audio to Google\'s servers. TvBishvili does not record, store, or receive the audio; it only receives the recognized text and uses it as your search query. You can revoke the permission at any time in your device settings.</string>
     <string name="privacy_policy_third_party_heading">Third-Party Services</string>
-    <string name="privacy_policy_third_party_body">Movie and TV data, images, and account authentication are provided by The Movie Database (TMDB). News headlines are provided by the Guardian Open Platform. AI-powered recommendations, when enabled, are provided by Google\'s Gemini API using a key you supply. Use of these services is subject to each provider\'s own privacy policy.</string>
+    <string name="privacy_policy_third_party_body">Movie and TV data, images, and account authentication are provided by The Movie Database (TMDB). News headlines are provided by the Guardian Open Platform. Trailers are played through YouTube. AI-powered recommendations, when enabled, are provided by Google\'s Gemini API, which receives titles from your favorites with their type and release date. Requests to TMDB, the Guardian, and Gemini may pass through a relay server run by the developer. Use of these services is subject to each provider\'s own privacy policy.</string>
     <string name="privacy_policy_no_collection_heading">No Analytics or Tracking</string>
     <string name="privacy_policy_no_collection_body">TvBishvili does not collect analytics, does not use advertising, and does not share any data with third parties beyond the requests needed for the app to function.</string>
     <string name="privacy_policy_children_heading">Children\'s Privacy</string>
