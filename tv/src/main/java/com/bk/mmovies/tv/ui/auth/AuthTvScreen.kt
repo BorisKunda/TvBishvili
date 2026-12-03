@@ -2,17 +2,23 @@ package com.bk.mmovies.tv.ui.auth
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
@@ -44,6 +50,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -51,6 +58,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.bk.mmovies.core.R
+import com.bk.mmovies.tv.input.isTowardLayoutEnd
+import com.bk.mmovies.tv.input.isTowardLayoutStart
 import com.bk.mmovies.ui.component.PoweredByTmdbFooter
 import com.bk.mmovies.ui.theme.MMoviesTheme
 
@@ -60,6 +69,8 @@ private val outlineButtonBorderStrokeWidth = 1.dp
 private val authFieldSpacing = 20.dp
 private val authDividerPaddingVertical = 28.dp
 private val authDividerLabelPadding = 12.dp
+private val passwordVisibilityButtonSpacing = 12.dp
+private val focusedIconButtonBorderWidth = 3.dp
 
 @Composable
 private fun authOutlinedTextFieldColors() = OutlinedTextFieldDefaults.colors(
@@ -83,6 +94,8 @@ fun AuthTvScreen(
 
     val usernameFocusRequester = remember { FocusRequester() }
     val passwordFocusRequester = remember { FocusRequester() }
+    val passwordVisibilityFocusRequester = remember { FocusRequester() }
+    val layoutDirection = LocalLayoutDirection.current
     val loginFocusRequester = remember { FocusRequester() }
     val guestFocusRequester = remember { FocusRequester() }
     val isLoginEnabled = username.isNotBlank() && password.isNotBlank()
@@ -105,6 +118,10 @@ fun AuthTvScreen(
             true
         } else false
     }
+
+    val downFromPasswordKeyHandler = downKeyHandler(
+            if (isLoginEnabled) loginFocusRequester else guestFocusRequester
+                                                   )
 
     // A Column with the Row taking weight(1f) - not a Box overlaying the
     // footer at BottomCenter - so the footer always sits in the layout flow
@@ -166,49 +183,54 @@ fun AuthTvScreen(
                         colors = authOutlinedTextFieldColors()
                                  )
 
-                OutlinedTextField(
-                        value = password,
-                        onValueChange = { password = it },
+                Row(
                         modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = authFieldSpacing)
-                                .focusRequester(passwordFocusRequester)
-                                .onPreviewKeyEvent(upKeyHandler(usernameFocusRequester))
-                                .onPreviewKeyEvent { event ->
-                                    if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown) {
-                                        if (isLoginEnabled) loginFocusRequester.requestFocus() else guestFocusRequester.requestFocus()
-                                        true
-                                    } else false
-                                },
-                        placeholder = { Text(text = stringResource(R.string.password_label)) },
-                        singleLine = true,
-                        visualTransformation = if (isPasswordVisible) {
-                            VisualTransformation.None
-                        } else {
-                            PasswordVisualTransformation()
-                        },
-                        trailingIcon = {
-                            IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
-                                Icon(
-                                        imageVector = if (isPasswordVisible) {
-                                            Icons.Filled.VisibilityOff
-                                        } else {
-                                            Icons.Filled.Visibility
-                                        },
-                                        contentDescription = stringResource(
-                                                if (isPasswordVisible) {
-                                                    R.string.hide_password
-                                                } else {
-                                                    R.string.show_password
-                                                }
-                                                                           ),
-                                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                                    )
-                            }
-                        },
-                        shape = RoundedCornerShape(buttonCornerSize),
-                        colors = authOutlinedTextFieldColors()
-                                 )
+                                .padding(bottom = authFieldSpacing),
+                        verticalAlignment = Alignment.CenterVertically
+                   ) {
+                    OutlinedTextField(
+                            value = password,
+                            onValueChange = { password = it },
+                            modifier = Modifier
+                                    .weight(1f)
+                                    .focusRequester(passwordFocusRequester)
+                                    .onPreviewKeyEvent(upKeyHandler(usernameFocusRequester))
+                                    .onPreviewKeyEvent(downFromPasswordKeyHandler)
+                                    .onPreviewKeyEvent { event ->
+                                        if (event.type == KeyEventType.KeyDown && event.key.isTowardLayoutEnd(layoutDirection)) {
+                                            passwordVisibilityFocusRequester.requestFocus()
+                                            true
+                                        } else false
+                                    },
+                            placeholder = { Text(text = stringResource(R.string.password_label)) },
+                            singleLine = true,
+                            visualTransformation = if (isPasswordVisible) {
+                                VisualTransformation.None
+                            } else {
+                                PasswordVisualTransformation()
+                            },
+                            shape = RoundedCornerShape(buttonCornerSize),
+                            colors = authOutlinedTextFieldColors()
+                                     )
+
+                    Spacer(modifier = Modifier.width(passwordVisibilityButtonSpacing))
+
+                    PasswordVisibilityButton(
+                            isPasswordVisible = isPasswordVisible,
+                            onClick = { isPasswordVisible = !isPasswordVisible },
+                            modifier = Modifier
+                                    .focusRequester(passwordVisibilityFocusRequester)
+                                    .onPreviewKeyEvent(upKeyHandler(usernameFocusRequester))
+                                    .onPreviewKeyEvent(downFromPasswordKeyHandler)
+                                    .onPreviewKeyEvent { event ->
+                                        if (event.type == KeyEventType.KeyDown && event.key.isTowardLayoutStart(layoutDirection)) {
+                                            passwordFocusRequester.requestFocus()
+                                            true
+                                        } else false
+                                    }
+                                            )
+                }
 
                 OutlinedButton(
                         onClick = { onLoginClicked(username, password) },
@@ -271,6 +293,43 @@ fun AuthTvScreen(
         }
 
         PoweredByTmdbFooter(modifier = Modifier.padding(vertical = 10.dp))
+    }
+}
+
+@Composable
+private fun PasswordVisibilityButton(
+        isPasswordVisible: Boolean,
+        onClick: () -> Unit,
+        modifier: Modifier = Modifier
+                                    ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+    IconButton(
+            onClick = onClick,
+            interactionSource = interactionSource,
+            modifier = modifier.then(
+                    if (isFocused) {
+                        Modifier.border(focusedIconButtonBorderWidth, MaterialTheme.colorScheme.primary, CircleShape)
+                    } else {
+                        Modifier
+                    }
+                                    )
+              ) {
+        Icon(
+                imageVector = if (isPasswordVisible) {
+                    Icons.Filled.VisibilityOff
+                } else {
+                    Icons.Filled.Visibility
+                },
+                contentDescription = stringResource(
+                        if (isPasswordVisible) {
+                            R.string.hide_password
+                        } else {
+                            R.string.show_password
+                        }
+                                                   ),
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+            )
     }
 }
 
