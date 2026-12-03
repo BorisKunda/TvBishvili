@@ -6,15 +6,24 @@ import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.focus.FocusRequester
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.rememberNavController
+import com.bk.mmovies.data.source.remote.keyrefresh.ApiKeyRejectionEvents
 import com.bk.mmovies.tv.input.TvInputMonitor
 import com.bk.mmovies.tv.theme.MMoviesTvTheme
+import com.bk.mmovies.tv.ui.navigation.TvDestination
 import com.bk.mmovies.tv.ui.navigation.TvNavigation
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class TvMainActivity : ComponentActivity() {
+
+    @Inject
+    lateinit var apiKeyRejectionEvents: ApiKeyRejectionEvents
+
     // Shared with CatalogTvScreen purely so its nav rail can reuse one
     // stable FocusRequester instance for the Movies item across
     // recompositions (see its own navItemFocusRequesters comment) - this
@@ -47,6 +56,21 @@ class TvMainActivity : ComponentActivity() {
         setContent {
             MMoviesTvTheme {
                 val navController = rememberNavController()
+
+                LaunchedEffect(Unit) {
+                    apiKeyRejectionEvents.rejections.collect {
+                        val currentDestination = navController.currentDestination
+                        val isOnSplash = currentDestination?.hasRoute<TvDestination.SplashDestination>() == true
+                        if (currentDestination != null && !isOnSplash) {
+                            navController.navigate(TvDestination.SplashDestination) {
+                                popUpTo(navController.graph.id) {
+                                    inclusive = true
+                                }
+                            }
+                        }
+                    }
+                }
+
                 TvNavigation(
                         navController = navController,
                         firstItemFocusRequester = firstItemFocusRequester,
