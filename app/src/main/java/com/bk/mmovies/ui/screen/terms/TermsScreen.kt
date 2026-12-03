@@ -40,6 +40,7 @@ private data class TermsSection(val heading: Int, val body: Int)
 private val termsSections = listOf(
         TermsSection(R.string.terms_tmdb_attribution_heading, R.string.terms_tmdb_attribution_body),
         TermsSection(R.string.terms_content_ownership_heading, R.string.terms_content_ownership_body),
+        TermsSection(R.string.terms_gemini_attribution_heading, R.string.terms_gemini_attribution_body),
         TermsSection(R.string.terms_data_accuracy_heading, R.string.terms_data_accuracy_body),
         TermsSection(R.string.terms_no_warranty_heading, R.string.terms_no_warranty_body),
         TermsSection(R.string.terms_commercial_use_heading, R.string.terms_commercial_use_body),

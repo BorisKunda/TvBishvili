@@ -49,6 +49,11 @@ function jsonError(status, message) {
 export default {
   async fetch(request, env) {
     const incomingUrl = new URL(request.url);
+    if (incomingUrl.pathname === "/health") {
+      return new Response(JSON.stringify({ status: "ok" }), {
+        headers: { "content-type": "application/json", "cache-control": "no-store" },
+      });
+    }
     const [, serviceName, ...remainingSegments] = incomingUrl.pathname.split("/");
     const service = SERVICES[serviceName];
     if (!service) {
