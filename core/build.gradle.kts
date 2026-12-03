@@ -66,7 +66,13 @@ android {
         buildConfigField("String", "NEWS_API_KEY", "\"$newsApiKey\"")
         buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
         buildConfigField("String", "GUARDIAN_API_KEY", "\"$guardianApiKey\"")
-        buildConfigField("String", "PROXY_BASE_URL", "\"$proxyBaseUrl\"")
+        buildConfigField("String", "PROXY_BASE_URL", "\"\"")
+    }
+
+    buildTypes {
+        release {
+            buildConfigField("String", "PROXY_BASE_URL", "\"$proxyBaseUrl\"")
+        }
     }
 
     compileOptions {
