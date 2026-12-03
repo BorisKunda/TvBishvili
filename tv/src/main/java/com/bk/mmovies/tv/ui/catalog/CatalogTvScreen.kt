@@ -267,6 +267,7 @@ fun CatalogTvScreenContent(
                 name = userProfileState.name,
                 imageUrl = userProfileState.imageUrl,
                 isGuest = userProfileState.isGuest,
+                isLoadingAccount = userProfileState.isLoadingAccount,
                 focusRequester = profileFocusRequester,
                 canBeFocused = moviesRailItemFocused || profileFocused,
                 onFocusChanged = { profileFocused = it },

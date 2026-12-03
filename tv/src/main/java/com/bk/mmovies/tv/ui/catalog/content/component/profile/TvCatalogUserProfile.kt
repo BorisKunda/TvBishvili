@@ -71,6 +71,7 @@ fun TvProfileHeader(
         imageUrl: String,
         isGuest: Boolean,
         modifier: Modifier = Modifier,
+        isLoadingAccount: Boolean = false,
         focusRequester: FocusRequester? = null,
         // False makes the header invisible to D-pad focus search (and to
         // requestFocus) - the catalog only lets it be reached from the Movies
@@ -120,7 +121,7 @@ fun TvProfileHeader(
                         .padding(horizontal = tvProfileHeaderHighlightPad, vertical = tvProfileHeaderHighlightPad),
                 verticalAlignment = Alignment.CenterVertically
            ) {
-            Avatar(name = name, imageUrl = imageUrl, isGuest = isGuest)
+            Avatar(name = name, imageUrl = imageUrl, isGuest = isGuest, isLoadingAccount = isLoadingAccount)
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                     text = displayName,
@@ -133,8 +134,9 @@ fun TvProfileHeader(
 }
 
 @Composable
-private fun Avatar(name: String, imageUrl: String, isGuest: Boolean) {
+private fun Avatar(name: String, imageUrl: String, isGuest: Boolean, isLoadingAccount: Boolean) {
     when {
+        isLoadingAccount    -> InitialsAvatar(name = name, missingNameInitial = "")
         isGuest             -> Image(
                 painter = painterResource(CoreR.drawable.ic_guest),
                 contentDescription = null,
@@ -158,8 +160,8 @@ private fun Avatar(name: String, imageUrl: String, isGuest: Boolean) {
 }
 
 @Composable
-private fun InitialsAvatar(name: String) {
-    val initial = name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+private fun InitialsAvatar(name: String, missingNameInitial: String = "?") {
+    val initial = name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: missingNameInitial
     Box(
             modifier = Modifier
                     .size(avatarSize)

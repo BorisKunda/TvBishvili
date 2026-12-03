@@ -73,7 +73,8 @@ sealed interface TvNavIcon {
 data class TvUserProfileUiState(
         val name: String = "",
         val imageUrl: String = "",
-        val isGuest: Boolean = true
+        val isGuest: Boolean = true,
+        val isLoadingAccount: Boolean = false
                                 )
 
 // Home and Settings are nav-rail chrome only (no browsable catalog content
@@ -220,8 +221,13 @@ class TvCatalogViewModel @Inject constructor(
     private val _messageEvent: MutableSharedFlow<String> = MutableSharedFlow(extraBufferCapacity = 1)
     val messageEvent: SharedFlow<String> = _messageEvent.asSharedFlow()
 
-    private val _userProfileState = MutableStateFlow(TvUserProfileUiState())
+    private val _userProfileState = MutableStateFlow(initialUserProfileState())
     val userProfileState: StateFlow<TvUserProfileUiState> = _userProfileState.asStateFlow()
+
+    private fun initialUserProfileState(): TvUserProfileUiState {
+        val hasLoginSession = authenticationRepository.getSharedPrefLoginSessionId() != null
+        return TvUserProfileUiState(isGuest = !hasLoginSession, isLoadingAccount = hasLoginSession)
+    }
 
     // Whether the hero preview dialog's Favorite button should show at all -
     // TMDB favorites need a real logged-in session (guest sessions can only
