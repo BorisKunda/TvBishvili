@@ -28,6 +28,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,6 +38,7 @@ import com.bk.mmovies.domain.model.MovieCategory
 import com.bk.mmovies.domain.model.NewsItem
 import com.bk.mmovies.domain.model.TvSeriesCategory
 import com.bk.mmovies.tv.R
+import com.bk.mmovies.tv.input.isTowardLayoutStart
 import com.bk.mmovies.tv.theme.tvHeaderTextStyle
 import com.bk.mmovies.tv.ui.catalog.TvCatalogDestination
 import com.bk.mmovies.tv.ui.catalog.TvCatalogScreenState
@@ -260,6 +262,7 @@ fun CatalogContentList(
                              )
             }
             is TvCatalogScreenState.About           -> item {
+                val layoutDirection = LocalLayoutDirection.current
                 Box(
                         modifier = Modifier
                                 .focusRequester(aboutContentFocusRequester)
@@ -276,7 +279,7 @@ fun CatalogContentList(
                                             }
                                             true
                                         }
-                                        keyEvent.key == Key.DirectionLeft                                     -> {
+                                        keyEvent.key.isTowardLayoutStart(layoutDirection)                     -> {
                                             navItemFocusRequesters[TvCatalogDestination.About]?.let { runCatching { it.requestFocus() } }
                                             true
                                         }

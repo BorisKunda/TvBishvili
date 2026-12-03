@@ -21,10 +21,13 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.bk.mmovies.core.R as CoreR
 import com.bk.mmovies.domain.model.CatalogItem
+import com.bk.mmovies.tv.input.isTowardLayoutEnd
+import com.bk.mmovies.tv.input.isTowardLayoutStart
 import com.bk.mmovies.tv.ui.catalog.content.component.TvItem
 
 // How many items from the end of the row trigger the next page fetch -
@@ -55,6 +58,7 @@ fun TvRow(
         focusFirstOnEntry: Boolean = false
          ) {
     val listState = rememberLazyListState()
+    val layoutDirection = LocalLayoutDirection.current
     val placeholderPainter = painterResource(CoreR.drawable.placeholder)
 
     var rowHasFocus by remember(rowId) { mutableStateOf(false) }
@@ -113,7 +117,7 @@ fun TvRow(
                             index == 0 &&
                                     navRailFocusRequester != null &&
                                     keyEvent.type == KeyEventType.KeyDown &&
-                                    keyEvent.key == Key.DirectionLeft -> {
+                                    keyEvent.key.isTowardLayoutStart(layoutDirection) -> {
                                 runCatching { navRailFocusRequester.requestFocus() }
                                 true
                             }
@@ -123,7 +127,7 @@ fun TvRow(
                             // more pages are loading, the next press moves on.
                             index == list.lastIndex &&
                                     keyEvent.type == KeyEventType.KeyDown &&
-                                    keyEvent.key == Key.DirectionRight -> true
+                                    keyEvent.key.isTowardLayoutEnd(layoutDirection) -> true
                             else                                       -> false
                         }
                     }

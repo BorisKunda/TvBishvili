@@ -39,10 +39,13 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.bk.mmovies.tv.input.isTowardLayoutEnd
+import com.bk.mmovies.tv.input.isTowardLayoutStart
 import com.bk.mmovies.tv.theme.tvHeaderTextStyle
 import com.bk.mmovies.tv.theme.tvHeaderIconSize
 import com.bk.mmovies.tv.ui.catalog.TvCatalogDestination
@@ -76,6 +79,7 @@ internal fun TvCatalogNavRail(
         onFocusChanged: (Boolean) -> Unit = {}
                              ) {
     val isFocused by isFocusedState
+    val layoutDirection = LocalLayoutDirection.current
     val railWidth = if (isFocused) navRailExpandedWidth else navRailCollapsedWidth
     val dividerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = navRailDividerAlpha)
 
@@ -124,7 +128,7 @@ internal fun TvCatalogNavRail(
 
             if (destination == TvCatalogDestination.About && aboutContentFocusRequester != null) {
                 itemModifier = itemModifier.onPreviewKeyEvent { keyEvent ->
-                    if (keyEvent.type == KeyEventType.KeyDown && keyEvent.key == Key.DirectionRight) {
+                    if (keyEvent.type == KeyEventType.KeyDown && keyEvent.key.isTowardLayoutEnd(layoutDirection)) {
                         runCatching { aboutContentFocusRequester.requestFocus() }
                         true
                     } else {
@@ -133,7 +137,7 @@ internal fun TvCatalogNavRail(
                 }
             }
             itemModifier = itemModifier.onPreviewKeyEvent { keyEvent ->
-                keyEvent.type == KeyEventType.KeyDown && keyEvent.key == Key.DirectionLeft
+                keyEvent.type == KeyEventType.KeyDown && keyEvent.key.isTowardLayoutStart(layoutDirection)
             }
             CatalogNavRailItem(
                     label = stringResource(destination.labelResId),
