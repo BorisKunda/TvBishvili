@@ -52,7 +52,7 @@
     <string name="powered_by_newsapi">Powered by NewsAPI</string>
 
     <string name="error_missing_api_key_title">Missing API key</string>
-    <string name="error_missing_api_key_message">The user has not entered a key yet.</string>
+    <string name="error_missing_api_key_message">You haven\'t entered an API key yet.</string>
     <string name="error_invalid_api_key_title">Invalid API key</string>
     <string name="error_invalid_api_key_message">Your API key is invalid or has expired. Get a new key to continue.</string>
     <string name="toast_invalid_api_key">Invalid API key. Please try again.</string>

@@ -52,7 +52,7 @@
     <string name="powered_by_newsapi">При поддержке NewsAPI</string>
 
     <string name="error_missing_api_key_title">Отсутствует ключ API</string>
-    <string name="error_missing_api_key_message">Пользователь ещё не ввёл ключ.</string>
+    <string name="error_missing_api_key_message">Вы ещё не ввели ключ API.</string>
     <string name="error_invalid_api_key_title">Неверный ключ API</string>
     <string name="error_invalid_api_key_message">Ваш ключ API недействителен или его срок действия истёк. Получите новый ключ, чтобы продолжить.</string>
     <string name="toast_invalid_api_key">Неверный ключ API. Попробуйте ещё раз.</string>

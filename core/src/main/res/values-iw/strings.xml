@@ -52,7 +52,7 @@
     <string name="powered_by_newsapi">מופעל על ידי NewsAPI</string>
 
     <string name="error_missing_api_key_title">מפתח API חסר</string>
-    <string name="error_missing_api_key_message">המשתמש טרם הזין מפתח.</string>
+    <string name="error_missing_api_key_message">טרם הזנת מפתח API.</string>
     <string name="error_invalid_api_key_title">מפתח API לא תקין</string>
     <string name="error_invalid_api_key_message">מפתח ה-API שלך אינו תקין או שפג תוקפו. קבל מפתח חדש כדי להמשיך.</string>
     <string name="toast_invalid_api_key">מפתח API לא תקין. נסה/י שוב.</string>
