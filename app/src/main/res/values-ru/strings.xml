@@ -142,7 +142,7 @@
     
 
     <!--Shared by the movies list badge and the details header.-->
-    <string name="user_score_label">ОЦЕНКА\nЗРИТЕЛЕЙ</string>
+    <string name="user_score_label">ОЦЕНКА</string>
 
     <!--AUTH-->
     <string name="username_placeholder">Введите имя пользователя</string>
