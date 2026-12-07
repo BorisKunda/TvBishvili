@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.MMovies" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.MMovies" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- The Compose UI is always dark, so paint the launch window the same
+             dark colour instead of the light theme's near-white default. -->
+        <item name="android:windowBackground">@color/app_primary_screen_background</item>
+    </style>
 </resources>

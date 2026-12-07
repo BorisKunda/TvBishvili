@@ -123,7 +123,7 @@
     
     
     
-    <string name="details_writers_label">תסריטאים:</string>
+    <string name="details_writers_label">תסריטאים</string>
     
     
     <string name="details_creators_label">יוצרים:</string>
@@ -142,7 +142,7 @@
     
 
     <!--Shared by the movies list badge and the details' header.-->
-    <string name="user_score_label">דירוג\nמשתמשים</string>
+    <string name="user_score_label">דירוג</string>
 
     <!--AUTH-->
     <string name="username_placeholder">הזן/י שם משתמש</string>

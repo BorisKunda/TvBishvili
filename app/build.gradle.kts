@@ -6,9 +6,18 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-if (file("google-services.json").exists()) {
+val firebaseConfigFile = file("google-services.json")
+
+if (firebaseConfigFile.exists()) {
     apply(plugin = libs.plugins.google.gms.google.services.get().pluginId)
     apply(plugin = libs.plugins.google.firebase.crashlytics.get().pluginId)
+
+    val debugFirebaseTaskNames = setOf(
+            "processDebugGoogleServices",
+            "injectCrashlyticsMappingFileIdDebug",
+            "injectCrashlyticsVersionControlInfoDebug"
+                                      )
+    tasks.matching { it.name in debugFirebaseTaskNames }.configureEach { enabled = false }
 }
 
 android {
@@ -28,6 +37,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         release {
             if (project.hasProperty("localTestSigning")) {
                 signingConfig = signingConfigs.getByName("debug")

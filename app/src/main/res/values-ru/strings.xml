@@ -123,7 +123,7 @@
     
     
     
-    <string name="details_writers_label">Сценаристы:</string>
+    <string name="details_writers_label">Сценаристы</string>
     
     
     <string name="details_creators_label">Создатели:</string>
@@ -142,7 +142,7 @@
     
 
     <!--Shared by the movies list badge and the details header.-->
-    <string name="user_score_label">ОЦЕНКА\nЗРИТЕЛЕЙ</string>
+    <string name="user_score_label">ОЦЕНКА</string>
 
     <!--AUTH-->
     <string name="username_placeholder">Введите имя пользователя</string>
