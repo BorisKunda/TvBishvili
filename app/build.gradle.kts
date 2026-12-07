@@ -37,9 +37,9 @@ android {
     }
 
     buildTypes {
-//        debug {
-//            applicationIdSuffix = ".debug"
-//        }
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         release {
             if (project.hasProperty("localTestSigning")) {
                 signingConfig = signingConfigs.getByName("debug")
