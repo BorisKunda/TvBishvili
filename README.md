@@ -210,7 +210,7 @@ Release builds enable R8 code shrinking and resource shrinking.
 
 ### Try the APK
 
-A pre-built APK, when attached to a release on the [GitHub Releases page](https://github.com/BorisKunda/ComposeTMDB/releases), needs no API keys, so you can install it and use the app straight away. It is signed with the debug key, so it is intended for sideloading on a phone or an Android TV device, not for Google Play.
+A pre-built APK, when attached to a release on the [GitHub Releases page](https://github.com/BorisKunda/TvBishvili/releases), needs no API keys, so you can install it and use the app straight away. It is signed with the debug key, so it is intended for sideloading on a phone or an Android TV device, not for Google Play.
 
 When you build the project from source, the app asks you for your own keys as described below.
 
