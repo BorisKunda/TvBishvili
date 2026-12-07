@@ -74,6 +74,15 @@
 
 - Browse entertainment news from NewsAPI (Mobile) and The Guardian (Android TV)
 
+### Sharing (Mobile)
+
+- Share the TMDB page of a movie or TV series
+- Share news articles
+
+### Offline Handling (Mobile)
+
+- Show a "no internet" screen with a shortcut to device settings when there is no connection
+
 ### Account
 
 - Sign in with your TMDB account to manage favorites, or continue as a guest to browse movies and TV series
@@ -174,7 +183,7 @@ Reports and APKs are saved as workflow artifacts and kept for 7 days.
 | Image loading | Coil 3 |
 | Animation | Lottie |
 | Mobile video playback | android-youtube-player (WebView-based YouTube player library) |
-| Crash reporting | Firebase Crashlytics (Mobile, optional) |
+| Crash reporting | Firebase Crashlytics (Mobile release builds, optional) |
 | Leak detection | LeakCanary (debug builds) |
 | Test libraries | JUnit, Espresso, Compose UI Test, MockWebServer |
 | CI | GitHub Actions: lint, mobile and TV debug builds, JVM/Robolectric unit tests, all-tests-passed gate, manual release build |
@@ -188,7 +197,7 @@ Release builds enable R8 code shrinking and resource shrinking.
 - Android Studio compatible with Android Gradle Plugin 9.2.1
 - JDK 21 for the Gradle daemon; Java 17 source/target compatibility
 - Android SDK Platform 37
-- Optional: a Firebase configuration file at `app/google-services.json`, registered for the application ID `com.bk.mmovies`, to enable Crashlytics crash reporting in the mobile app. Without it the project builds and runs normally, with no crash reporting
+- Optional: a Firebase configuration file at `app/google-services.json`, registered for the application ID `com.bk.mmovies`, to enable Crashlytics crash reporting in mobile release builds (debug builds do not report). Without it the project builds and runs normally, with no crash reporting
 
 ### Build and Run
 
@@ -201,7 +210,7 @@ Release builds enable R8 code shrinking and resource shrinking.
 
 ### Try the APK
 
-A pre-built APK, when attached to a release on the GitHub Releases page, needs no API keys, so you can install it and use the app straight away. It is signed with the debug key, so it is intended for sideloading on a phone or an Android TV device, not for Google Play.
+A pre-built APK, when attached to a release on the [GitHub Releases page](https://github.com/BorisKunda/ComposeTMDB/releases), needs no API keys, so you can install it and use the app straight away. It is signed with the debug key, so it is intended for sideloading on a phone or an Android TV device, not for Google Play.
 
 When you build the project from source, the app asks you for your own keys as described below.
 
@@ -238,17 +247,13 @@ The repository does not supply API keys. Local API-key configuration files are e
   <tr>
     <th>TMDB API Key Setup</th>
     <th>TMDB Log In</th>
-    <th>NewsAPI Key Setup</th>
   </tr>
   <tr>
     <td valign="top">
-      <img src="docs/screenshots/tmdb-api-key-setup.png" width="300" alt="Mobile TMDB API key setup">
+      <img src="docs/screenshots/api-key-setup.png" width="300" alt="Mobile TMDB API key setup">
     </td>
     <td valign="top">
       <img src="docs/screenshots/tmdb-log-in.png" width="300" alt="Mobile TMDB login">
-    </td>
-    <td valign="top">
-      <img src="docs/screenshots/newsapi-api-key-setup.jpg" width="300" alt="Mobile NewsAPI key setup">
     </td>
   </tr>
 </table>
@@ -287,7 +292,25 @@ The repository does not supply API keys. Local API-key configuration files are e
       <img src="docs/screenshots/tv-series-categories.png" width="300" alt="Mobile TV series categories">
     </td>
     <td valign="top">
-      <img src="docs/screenshots/catalog_favorites_en.png" width="300" alt="Mobile favorites">
+      <img src="docs/screenshots/catalog_movie_favorites_en.png" width="300" alt="Mobile favorites">
+    </td>
+  </tr>
+</table>
+</details>
+
+<details>
+<summary><strong>AI Recommendations</strong></summary>
+<table>
+  <tr>
+    <th>Loading</th>
+    <th>Recommendations</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="docs/screenshots/ai_recommendations_loading.png" width="300" alt="Loading">
+    </td>
+    <td valign="top">
+      <img src="docs/screenshots/ai_recommendations.png" width="300" alt="Recommendations">
     </td>
   </tr>
 </table>
@@ -299,11 +322,15 @@ The repository does not supply API keys. Local API-key configuration files are e
 <table>
   <tr>
     <th>Movie Details</th>
+    <th>Share Movie Tmdb Page</th>
     <th>Person Biography</th>
   </tr>
   <tr>
     <td valign="top">
       <img src="docs/screenshots/movie-details.jpg" width="300" alt="Mobile movie details">
+    </td>
+ <td valign="top">
+      <img src="docs/screenshots/share_tmdb_movie_page.png" width="300" alt="Share tmdb movie page">
     </td>
     <td valign="top">
       <img src="docs/screenshots/person-details.png" width="300" alt="Mobile person biography">
@@ -361,13 +388,13 @@ The repository does not supply API keys. Local API-key configuration files are e
   </tr>
   <tr>
     <td valign="top">
-      <img src="docs/screenshots/catalog_favorites_en.png" width="300" alt="Mobile favorites in English">
+      <img src="docs/screenshots/catalog_movie_favorites_en.png" width="300" alt="Mobile favorites in English">
     </td>
     <td valign="top">
-      <img src="docs/screenshots/catalog_favorites_he.png" width="300" alt="Mobile favorites in Hebrew">
+      <img src="docs/screenshots/catalog_movie_favorites_he.png" width="300" alt="Mobile favorites in Hebrew">
     </td>
     <td valign="top">
-      <img src="docs/screenshots/catalog_favorites_ru.png" width="300" alt="Mobile favorites in Russian">
+      <img src="docs/screenshots/catalog_movie_favorites_ru.png" width="300" alt="Mobile favorites in Russian">
     </td>
   </tr>
 </table>
@@ -625,7 +652,7 @@ TMDB credentials are used only to sign in to your TMDB account. A session identi
 
 TvBishvili does not use advertising or collect usage analytics. Requests needed for enabled features are sent to the relevant service providers, including TMDB, news providers, and Google Gemini.
 
-Mobile builds that include a Firebase configuration file use Firebase Crashlytics for crash reporting. Crash reports and diagnostic information may be sent to Google Firebase to help identify and resolve stability issues.
+Mobile release builds that include a Firebase configuration file use Firebase Crashlytics for crash reporting. Crash reports and diagnostic information may be sent to Google Firebase to help identify and resolve stability issues.
 
 Optional voice search on Android TV uses the device's speech recognition service, which may process audio on its provider's servers. Microphone access requires permission and can be revoked in device settings.
 
