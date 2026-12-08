@@ -249,6 +249,7 @@ fun CatalogContentList(
                             navItemFocusRequesters[selectedDestination]?.let { runCatching { it.requestFocus() } }
                             onRecommendationsRetryClicked()
                         },
+                        onLoginClicked = onLoginClicked,
                         navRailFocusRequester = navItemFocusRequesters[selectedDestination]
                                         )
             }

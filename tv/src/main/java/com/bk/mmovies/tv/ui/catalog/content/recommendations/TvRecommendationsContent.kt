@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,7 +34,6 @@ import com.bk.mmovies.tv.ui.catalog.TvCatalogScreenState
 import com.bk.mmovies.tv.ui.catalog.content.carousel.TvRecommendationsRow
 import com.bk.mmovies.tv.ui.catalog.content.carousel.TvShimmerRow
 import com.bk.mmovies.tv.ui.catalog.content.keysetup.RecommendationsKeySetup
-import com.bk.mmovies.tv.ui.component.TvDetailsActionButton
 
 @Composable
 fun TvRecommendationsContent(
@@ -41,10 +41,16 @@ fun TvRecommendationsContent(
         onApiKeySaved: (apiKey: String) -> Unit,
         onItemPressed: (item: CatalogItem) -> Unit,
         onRetryClicked: () -> Unit,
+        onLoginClicked: () -> Unit,
         navRailFocusRequester: FocusRequester?
                                   ) {
     when {
-        screenState.loginRequired        -> RecommendationsMessage(stringResource(R.string.ai_recommendations_login_required))
+        screenState.loginRequired        -> RecommendationsMessage(
+                message = stringResource(R.string.ai_recommendations_login_required),
+                actionLabel = stringResource(R.string.login_action),
+                onActionClicked = onLoginClicked,
+                navRailFocusRequester = navRailFocusRequester
+                                                                  )
         screenState.keySetupRequired     -> RecommendationsKeySetup(onApiKeySaved)
         screenState.isLoading            -> TvShimmerRow()
         screenState.items.isNotEmpty()   -> TvRecommendationsRow(
@@ -54,7 +60,8 @@ fun TvRecommendationsContent(
                                                                 )
         screenState.errorMessage != null -> RecommendationsMessage(
                 message = screenState.errorMessage,
-                onRetryClicked = onRetryClicked,
+                actionLabel = stringResource(R.string.retry_action),
+                onActionClicked = onRetryClicked,
                 navRailFocusRequester = navRailFocusRequester
                                                                   )
         else                             -> RecommendationsMessage(stringResource(R.string.ai_recommendations_no_signal_message))
@@ -64,7 +71,8 @@ fun TvRecommendationsContent(
 @Composable
 private fun RecommendationsMessage(
         message: String,
-        onRetryClicked: (() -> Unit)? = null,
+        actionLabel: String? = null,
+        onActionClicked: (() -> Unit)? = null,
         navRailFocusRequester: FocusRequester? = null
                                   ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -90,11 +98,10 @@ private fun RecommendationsMessage(
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                 style = tvHeaderTextStyle
             )
-        if (onRetryClicked != null) {
+        if (actionLabel != null && onActionClicked != null) {
             Spacer(modifier = Modifier.height(24.dp))
-            TvDetailsActionButton(
-                    text = stringResource(R.string.retry_action),
-                    onClick = onRetryClicked,
+            Button(
+                    onClick = onActionClicked,
                     modifier = Modifier.onPreviewKeyEvent { keyEvent ->
                         if (navRailFocusRequester != null &&
                             keyEvent.type == KeyEventType.KeyDown &&
@@ -106,7 +113,9 @@ private fun RecommendationsMessage(
                             false
                         }
                     }
-                                 )
+                  ) {
+                Text(text = actionLabel)
+            }
         }
     }
 }
